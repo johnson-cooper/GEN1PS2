@@ -1,0 +1,17 @@
+{
+  "id": "ps2_3d_characters",
+  "name": "3D Characters (PS2)",
+  "author": "ps2gen1recomp",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GRAPHICS",
+  "game_version": "0.0.0-dev || >=0.1.37 <2.0.0",
+  "priority": 150,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Turns the player and NPCs into real 3D voxel bodies built from their own sprite pixels, drawn natively on the PS2 in TILT view. Turn TILT on in OPTIONS to see it."
+}

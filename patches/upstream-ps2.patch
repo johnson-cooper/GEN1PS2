@@ -1,0 +1,1302 @@
+diff --git a/src/core/SafeArea.lua b/src/core/SafeArea.lua
+index 2cd150a9..05791346 100644
+--- a/src/core/SafeArea.lua
++++ b/src/core/SafeArea.lua
+@@ -61,4 +61,17 @@ function SafeArea.rect()
+   return GameViewport.localSafeRect(SafeArea.windowRect())
+ end
+ 
++-- PS2 port (perf): the window and its safe area never change on the console, and a frame asks dozens of times.
++do
++  local raw = SafeArea.windowRect
++  local cf, a, b, c, d
++  function SafeArea.windowRect()
++    local f = rawget(_G, "PS2_FRAME")
++    if f and f == cf then return a, b, c, d end
++    local x, y, w, h = raw()
++    if f then cf, a, b, c, d = f, x, y, w, h end
++    return x, y, w, h
++  end
++end
++
+ return SafeArea
+diff --git a/src/core/SaveData.lua b/src/core/SaveData.lua
+index 6412a392..90095ecb 100644
+--- a/src/core/SaveData.lua
++++ b/src/core/SaveData.lua
+@@ -668,7 +668,7 @@ function SaveData.defaultOptions()
+     speedMenu = 1,
+     -- port display options (OptionsMenu / hotkeys 2/3/4)
+     colors = "gbc",
+-    tilt = 0,
++    tilt = 2, -- PS2 port: new saves start at the 35 degree tilt (60 fps on dense maps); 50 degrees stays an option
+     -- survey zoom offset from window fit scale (0 = FIT); see Zoom.lua
+     zoom = 0,
+     -- OVERWORLD beyond-edge fill: trees | water | black
+diff --git a/src/core/ScreenPosition.lua b/src/core/ScreenPosition.lua
+index 506fccf6..5013a3b9 100644
+--- a/src/core/ScreenPosition.lua
++++ b/src/core/ScreenPosition.lua
+@@ -35,17 +35,27 @@ function ScreenPosition.applyOptions(opts)
+   ScreenPosition.setMode(opts and opts.screenPos)
+ end
+ 
++local SafeAreaMod, TouchSkinMod
+ function ScreenPosition.safeTop()
+-  local ok, SafeArea = pcall(require, "src.core.SafeArea")
+-  if not ok then return 0 end
++  if not SafeAreaMod then
++    local ok, m = pcall(require, "src.core.SafeArea")
++    if not ok then return 0 end
++    SafeAreaMod = m
++  end
++  local SafeArea = SafeAreaMod
+   local okr, _, y = pcall(SafeArea.rect)
+   if not okr then return 0 end
+   return math.max(0, tonumber(y) or 0)
+ end
+ 
+ function ScreenPosition.skinActive(w, h)
+-  local ok, TouchSkin = pcall(require, "src.core.TouchSkin")
+-  if not ok or type(TouchSkin.viewport) ~= "function" then return false end
++  if not TouchSkinMod then
++    local ok, m = pcall(require, "src.core.TouchSkin")
++    if not ok then return false end
++    TouchSkinMod = m
++  end
++  local TouchSkin = TouchSkinMod
++  if type(TouchSkin.viewport) ~= "function" then return false end
+   if (not w or not h) and love and love.graphics and love.graphics.getDimensions then
+     w, h = love.graphics.getDimensions()
+   end
+diff --git a/src/mods/Hooks.lua b/src/mods/Hooks.lua
+index 6a1a03fe..0a6987ca 100644
+--- a/src/mods/Hooks.lua
++++ b/src/mods/Hooks.lua
+@@ -25,6 +25,22 @@ function Hooks:wrap(name, callback, priority, owner)
+   assert(type(callback) == "function", "hook callback must be a function")
+   local chain = self.chains[name] or {}
+   self.chains[name] = chain
++  local HP = rawget(_G, "PS2_HOOKPROF") -- dev profiling (runtime/stats.flag containing "hookprof"): self time per mod and hook
++  if HP then
++    local inner_cb, key, clock = callback, tostring(owner or "?") .. "  " .. name, os.clock
++    callback = function(nextFn, ...)
++      local t0, inner = clock(), 0
++      local function nx(...)
++        local a = clock()
++        return (function(...) inner = inner + (clock() - a); return ... end)(nextFn(...))
++      end
++      return (function(...)
++        local rec = HP[key]; if not rec then rec = { t = 0, n = 0 }; HP[key] = rec end
++        rec.t = rec.t + (clock() - t0) - inner; rec.n = rec.n + 1
++        return ...
++      end)(inner_cb(nx, ...))
++    end
++  end
+   local entry = { callback = callback, priority = priority or 0, owner = owner }
+   chain[#chain + 1] = entry
+   table.sort(chain, function(a, b) return a.priority > b.priority end)
+@@ -63,48 +79,125 @@ end
+ -- that throws after its next() returned keeps the downstream results (its
+ -- post-processing is discarded) rather than re-walking the chain, and a link
+ -- that swallowed a vanilla error then threw propagates instead of retrying
++-- PS2 port (perf): the original allocated a closure for the chain walk plus a closure and two pack tables per link on every
++-- hook call (about ten hook calls per frame, chains up to eight mods long): roughly 13 KB of garbage per frame, which was
++-- most of the GC work. This version has the same semantics but allocates nothing in steady state: call state tables are
++-- pooled, each link's `next` closure is cached on its state table, and values pass through reused tables.
++local runLink
++local pool, npool = {}, 0
++
++-- copies the values into a reused table (up to four without a loop)
++local function fill(t, ...)
++  local n = select("#", ...)
++  t.n = n
++  if n <= 4 then
++    t[1], t[2], t[3], t[4] = ...
++  else
++    for i = 1, n do t[i] = (select(i, ...)) end
++  end
++end
++
++-- finishes one link: its values on success, or the same failure handling as before (downstream kept, vanilla not retried, or link skipped)
++local function linkDone(st, index, entry, ok, ...)
++  if ok then return ... end
++  local err = (...)
++  if type(err) == "table" and err[PASS] ~= nil then error(err, 0) end
++  if st.has[index] then
++    local downstream = st.down[index]
++    Logger.warn("[%s] hook %s failed after next: %s -- downstream result kept",
++      tostring(entry.owner or "?"), st.name, tostring(err))
++    return unpack(downstream, 1, downstream.n)
++  end
++  if st.ran then
++    Logger.warn("[%s] hook %s failed: %s -- vanilla already ran, not retried",
++      tostring(entry.owner or "?"), st.name, tostring(err))
++    error({ [PASS] = err }, 0)
++  end
++  Logger.warn("[%s] hook %s failed: %s -- link skipped",
++    tostring(entry.owner or "?"), st.name, tostring(err))
++  return runLink(st, index + 1)
++end
++
++-- stores the results of the rest of the chain (so a link that throws AFTER next() returned keeps them) and passes them on
++local function keep(st, index, ...)
++  local down = st.down[index]
++  if not down then down = {}; st.down[index] = down end
++  down.n = select("#", ...)
++  down[1], down[2], down[3], down[4] = ...
++  st.has[index] = true
++  return ...
++end
++
++-- restores the arguments after a link's next(...) and keeps the chain's results (see keep)
++local function afterNext(st, index, saved, savedN, ...)
++  st.args, st.an = saved, savedN
++  local down = st.down[index]
++  if not down then down = {}; st.down[index] = down end
++  down.n = select("#", ...)
++  down[1], down[2], down[3], down[4] = ...
++  st.has[index] = true
++  return ...
++end
++
++local function makeNext(st, index)
++  return function(...)
++    if select("#", ...) == 0 then
++      return keep(st, index, runLink(st, index + 1))
++    end
++    -- the link passes its own arguments down: swap them in (a per-link reused table) and swap back afterwards
++    local saved, savedN = st.args, st.an
++    local a = st.argt[index]
++    if not a then a = {}; st.argt[index] = a end
++    fill(a, ...)
++    st.args, st.an = a, a.n
++    return afterNext(st, index, saved, savedN, runLink(st, index + 1))
++  end
++end
++
++runLink = function(st, index)
++  local chain = st.chain
++  local an = st.an
++  local args = st.args
++  if index > #chain then
++    st.ran = true
++    if an == 0 then return vanillaResult(pcall(st.vanilla))
++    elseif an == 1 then return vanillaResult(pcall(st.vanilla, args[1]))
++    elseif an == 2 then return vanillaResult(pcall(st.vanilla, args[1], args[2]))
++    end
++    return vanillaResult(pcall(st.vanilla, unpack(args, 1, args.n)))
++  end
++  local entry = chain[index]
++  local nextFn = st.nexts[index]
++  if not nextFn then nextFn = makeNext(st, index); st.nexts[index] = nextFn end
++  st.has[index] = false
++  if an == 0 then return linkDone(st, index, entry, pcall(entry.callback, nextFn))
++  elseif an == 1 then return linkDone(st, index, entry, pcall(entry.callback, nextFn, args[1]))
++  elseif an == 2 then return linkDone(st, index, entry, pcall(entry.callback, nextFn, args[1], args[2]))
++  elseif an == 3 then return linkDone(st, index, entry, pcall(entry.callback, nextFn, args[1], args[2], args[3]))
++  end
++  return linkDone(st, index, entry, pcall(entry.callback, nextFn, unpack(args, 1, args.n)))
++end
++
++-- returns the call state to the pool and passes the chain's results through
++local function release(st, ...)
++  npool = npool + 1
++  pool[npool] = st
++  return ...
++end
++
+ function Hooks:call(name, vanilla, ...)
+   local chain = self.chains[name]
+   if not chain or #chain == 0 then return vanilla(...) end
+-  local args = pack(...)
+-  local ranVanilla = false
+-  local function run(index)
+-    if index > #chain then
+-      ranVanilla = true
+-      return vanillaResult(pcall(vanilla, unpack(args, 1, args.n)))
+-    end
+-    local entry = chain[index]
+-    local downstream
+-    local function nextFn(...)
+-      if select("#", ...) == 0 then
+-        downstream = pack(run(index + 1))
+-      else
+-        local saved = args
+-        args = pack(...)
+-        downstream = pack(run(index + 1))
+-        args = saved
+-      end
+-      return unpack(downstream, 1, downstream.n)
+-    end
+-    local res = pack(pcall(entry.callback, nextFn, unpack(args, 1, args.n)))
+-    if res[1] then return unpack(res, 2, res.n) end
+-    local err = res[2]
+-    if type(err) == "table" and err[PASS] ~= nil then error(err, 0) end
+-    if downstream ~= nil then
+-      Logger.warn("[%s] hook %s failed after next: %s -- downstream result kept",
+-        tostring(entry.owner or "?"), name, tostring(err))
+-      return unpack(downstream, 1, downstream.n)
+-    end
+-    if ranVanilla then
+-      Logger.warn("[%s] hook %s failed: %s -- vanilla already ran, not retried",
+-        tostring(entry.owner or "?"), name, tostring(err))
+-      error({ [PASS] = err }, 0)
+-    end
+-    Logger.warn("[%s] hook %s failed: %s -- link skipped",
+-      tostring(entry.owner or "?"), name, tostring(err))
+-    return run(index + 1)
++  local st
++  if npool > 0 then
++    st = pool[npool]; pool[npool] = nil; npool = npool - 1
++  else
++    st = { args = {}, down = {}, has = {}, nexts = {}, argt = {} }
+   end
+-  return finish(pcall(run, 1))
++  st.chain, st.name, st.vanilla, st.ran = chain, name, vanilla, false
++  fill(st.args, ...)
++  st.an = st.args.n
++  return release(st, finish(pcall(runLink, st, 1)))
+ end
+ 
+ -- drops every wrap a mod made; used by entry-chunk rollback
+diff --git a/src/mods/Loader.lua b/src/mods/Loader.lua
+index e5697be1..6b27dd33 100644
+--- a/src/mods/Loader.lua
++++ b/src/mods/Loader.lua
+@@ -1,4 +1,5 @@
+ local Json = require("src.link.Json")
++local PS2_SCHEMA_INDEX = setmetatable({}, { __mode = "k" }) -- PS2 port (perf): option schema -> key index
+ local Logger = require("src.core.Logger")
+ local SaveData = require("src.core.SaveData")
+ local CartManifest = require("src.carts.CartManifest")
+@@ -325,6 +326,12 @@ function Loader:_installDevShim()
+     and type(delegate) == "function"
+     and (debug.getinfo(delegate, "S") or {}).what == "C"
+   _G.require = function(name, ...)
++    local RC = PS2_REQCOUNT -- dev (runtime/stats.flag "hookprof"): count requires by caller line
++    if RC then
++      local info = debug.getinfo(2, "Sl")
++      local key = tostring(name) .. " <- " .. (info and ((info.short_src or "?"):gsub("^.*/", "") .. ":" .. (info.currentline or 0)) or "?")
++      RC[key] = (RC[key] or 0) + 1
++    end
+     -- only the mod's own call is the mod's doing; whatever that module
+     -- requires in turn is the engine wiring itself up
+     if devShim.depth == 0 then
+@@ -337,8 +344,10 @@ function Loader:_installDevShim()
+       if devShim.fast and not (Runtime.currentMod or Runtime.modRequire) then
+         local loaded = package.loaded[name]
+         local kind = type(loaded)
++        -- PS2 port (perf): engine code requires inside per-frame functions; answer from the memo without a function call when it is warm
++        local memo = devShim.memo[devShim.generation or 0]
+         if (kind == "table" or kind == "function" or loaded == true)
+-            and fastEligible(name) then
++            and ((memo and memo[name] == true) or fastEligible(name)) then
+           local onHit = devShim.onFastHit
+           if onHit then onHit(name) end
+           return loaded
+@@ -1704,10 +1713,17 @@ function Loader:_api(mod)
+       get = function(_, key)
+         local stored = loader.modOptions[modId]
+         if stored ~= nil and stored[key] ~= nil then return stored[key] end
+-        for _, row in ipairs(loader.optionSchemas[modId] or {}) do
+-          if row.key == key then return row.default end
++        -- PS2 port (perf): mods read options every frame; index the schema once instead of scanning it per call.
++        local schema = loader.optionSchemas[modId]
++        if not schema then return nil end
++        local idx = PS2_SCHEMA_INDEX[schema]
++        if not idx or idx.n ~= #schema then
++          idx = { n = #schema, by = {} }
++          for _, row in ipairs(schema) do if idx.by[row.key] == nil then idx.by[row.key] = { row.default } end end
++          PS2_SCHEMA_INDEX[schema] = idx
+         end
+-        return nil
++        local hit = idx.by[key]
++        return hit and hit[1]
+       end,
+     },
+     commands = { register = function(_, verb, fn)
+diff --git a/src/mods/ManagerState.lua b/src/mods/ManagerState.lua
+index 0bdb833b..38d92eab 100644
+--- a/src/mods/ManagerState.lua
++++ b/src/mods/ManagerState.lua
+@@ -115,7 +115,9 @@ function ManagerState.resolveToggle(mods, id, want, enabledSet)
+     if not root then r.alsoEnable[#r.alsoEnable + 1] = mid end
+     local m = mods[mid]
+     if not m then return end
+-    if m.game_version and not Semver.satisfies(Version.engine, m.game_version) then
++    -- a "0.0.0-" dev placeholder is not a compatibility statement; the Loader skips the range check for it, so does this
++    if m.game_version and not Version.engine:match("^0%.0%.0%-")
++        and not Semver.satisfies(Version.engine, m.game_version) then
+       r.badVersion[#r.badVersion + 1] =
+         { id = mid, need = m.game_version, got = Version.engine, engine = true }
+     end
+diff --git a/src/mods/Sandbox.lua b/src/mods/Sandbox.lua
+index 6cde6419..4dd08a69 100644
+--- a/src/mods/Sandbox.lua
++++ b/src/mods/Sandbox.lua
+@@ -194,6 +194,7 @@ end
+ -- Bytecode is unreviewable and, on LuaJIT, a way out of any sandbox built out
+ -- of environments.  Mods ship source.
+ local function rejectBytecode(source, what)
++  if rawget(_G, "PS2_ALLOW_BYTECODE_MODS") then return true end -- PS2 port, user-approved (see load() below)
+   if type(source) == "string" and source:sub(1, 1) == "\27" then
+     return nil, (what or "chunk") .. ": mods must ship Lua source, not bytecode"
+   end
+@@ -208,7 +209,10 @@ function Sandbox.compile(source, chunkname, env)
+     if not chunk then return nil, compileErr end
+     return setfenv(chunk, env)
+   end
+-  return load(source, chunkname, "t", env)
++  -- PS2 port: mods may be precompiled to stripped bytecode (halves their heap cost). The host sets this flag with the
++  -- user's explicit approval; desktop builds keep text-only loading, which is what makes the sandbox trustworthy
++  -- against hostile bytecode.
++  return load(source, chunkname, rawget(_G, "PS2_ALLOW_BYTECODE_MODS") and "bt" or "t", env)
+ end
+ 
+ -- The load() a mod sees.  Lua 5.1 gives a loaded chunk the GLOBAL environment
+diff --git a/src/mods/UnifiedCallbacks.lua b/src/mods/UnifiedCallbacks.lua
+index 9fd1cec9..4fae26c4 100644
+--- a/src/mods/UnifiedCallbacks.lua
++++ b/src/mods/UnifiedCallbacks.lua
+@@ -746,6 +746,12 @@ local function menuSelections(loader, modId, name, originals)
+   end
+ end
+ 
++-- PS2 port (perf): per-frame engine pipeline hooks whose arguments are not game records
++local PLAIN_FRAME_HOOKS = {
++  ["input.step"] = true, ["core.logic_speed"] = true, ["core.update"] = true,
++  ["render.hud"] = true, ["render.letterbox"] = true, ["render.zones"] = true, ["screen.render_visible"] = true,
++}
++
+ function UnifiedCallbacks.new(loader, modId)
+   local prefix = "mod." .. modId .. "."
+   local function check(surface, name)
+@@ -784,6 +790,10 @@ function UnifiedCallbacks.new(loader, modId)
+       wrap = function(_, name, callback, priority)
+         check("hooks", name)
+         assert(type(callback) == "function", "hook callback must be a function")
++        -- PS2 port (perf): these hooks run every frame and carry no game records (no Pokemon, moves or items to put behind the public
++        -- view boundary), so the record-view machinery below -- a dozen closures and several tables per link per call -- has nothing to
++        -- translate. The contract is the same (callback(next, ...)); hand the link straight to the dispatcher.
++        if PLAIN_FRAME_HOOKS[name] then return loader.hooks:wrap(name, callback, priority, modId) end
+         return loader.hooks:wrap(name, function(nextFn, ...)
+           local originals = pack(...)
+           local selections = menuSelections(loader, modId, name, originals)
+diff --git a/src/render/AtlasBake.lua b/src/render/AtlasBake.lua
+index 885e8ccd..cbcfb7a0 100644
+--- a/src/render/AtlasBake.lua
++++ b/src/render/AtlasBake.lua
+@@ -24,6 +24,14 @@ AtlasBake.recolorSample = recolorSample
+ function AtlasBake.bake(src, out, perRow, tileColors, aliases)
+   local iw, ih = src:getDimensions()
+   local total = (iw / 8) * (ih / 8)
++  local copy = ps2 and ps2.img and ps2.img.palette_tile
++  if copy and src._h and out._h and perRow * 8 == iw and ih % 8 == 0 then
++    for t = 0, total - 1 do copy(src._h, out._h, t, t, tileColors[t]) end
++    for _, al in ipairs(aliases or {}) do
++      if al.alias < total then copy(src._h, out._h, al.tile, al.alias, al.colors) end
++    end
++    return out
++  end
+   for t = 0, total - 1 do
+     local colors = tileColors[t] or false
+     local ox, oy = (t % perRow) * 8, math.floor(t / perRow) * 8
+diff --git a/src/render/PS2Scenery.lua b/src/render/PS2Scenery.lua
+new file mode 100644
+index 00000000..03023ecf
+--- /dev/null
++++ b/src/render/PS2Scenery.lua
+@@ -0,0 +1,293 @@
++-- Live PS2 scenery analysis. Row strings are indexed in 8px map tiles.
++-- Only the packed grid, ordered columns and shared profile records survive upload.
++local M = {}
++local boxFormat = "<I2I2BB" .. ("I2"):rep(10)
++local unpackTile = string.unpack
++
++local function bodyRows(renderer, groundTiles)
++  local map = renderer.map
++  local blocks, aliases = map.tileset.blocks, renderer.aliasMap or {}
++  local W, H = renderer.bodyTilesW, renderer.bodyTilesH
++  local art, solid, slices, pieces = {}, {}, {}, {}
++  for by = 0, H // 4 - 1 do
++    for j = 0, 3 do
++      for bx = 0, W // 4 - 1 do
++        local id = map:blockAt(bx, by)
++        local key = id * 4 + j
++        if not slices[key] then
++          local block, alias, tiles = blocks[id + 1] or {}, aliases[id] or {}, {}
++          for x = 1, 4 do
++            local i = j * 4 + x
++            tiles[x] = alias[i - 1] or block[i] or 0
++          end
++          slices[key] = string.pack("<I2I2I2I2", table.unpack(tiles))
++        end
++        pieces[bx + 1] = slices[key]
++      end
++      art[by * 4 + j] = table.concat(pieces)
++    end
++  end
++  local claimed, above, row, second = renderer.claimedBy or {}, {}, {}, {}
++  local flat
++  if groundTiles then
++    flat = {}
++    for id in pairs(groundTiles) do flat[id] = true end
++    for id in pairs(claimed) do flat[id] = true end
++  end
++  local cw = W // 2
++  for cy = 0, H // 2 - 1 do
++    for cx = 0, cw - 1 do
++      local v = not map:isWalkableCell(cx, cy) and (flat ~= nil or not claimed[map:cellTile(cx, cy)])
++      local door = above[cx] and map.warpAt and map.warpAt[cy * cw + cx]
++      above[cx] = v
++      local a, b = "\0\0", "\0\0"
++      if v or door then
++        a, b = "\1\1", "\1\1"
++        if flat then
++          local block = blocks[map:blockAt(cx // 2, cy // 2) + 1]
++          local i = cy % 2 * 8 + cx % 2 * 2 + 1
++          if block then
++            a = string.char(flat[block[i]] and 0 or 1, flat[block[i+1]] and 0 or 1)
++            b = string.char(flat[block[i+4]] and 0 or 1, flat[block[i+5]] and 0 or 1)
++          end
++        end
++      end
++      row[cx + 1], second[cx + 1] = a, b
++    end
++    solid[cy * 2], solid[cy * 2 + 1] = table.concat(row), table.concat(second)
++  end
++  return art, solid
++end
++
++local function tile(row, x)
++  return (unpackTile("<I2", row, 2 * x + 1))
++end
++
++-- Match the roof course and foundation on the live grid. Signs abutting
++-- a house and adjacent buildings never become part of its footprint.
++local function buildings(art, solid, profiles, W, H)
++  local found, records = {}, {}
++  for id, p in ipairs(profiles) do
++    assert(id <= 7 and p.rows <= 10 and p.roof + p.eave < p.rows)
++    records[id] = string.char(p.rows, p.roof, p.eave, p.wall, p.ridge, p.side, p.steps)
++    local function pixel(t) return string.pack("<I2", t) end
++    local start = pixel(p.left)
++    for y = 0, H - (p.depth or p.rows) do
++      local row, pos = art[y], 1
++      while true do
++        local i = row:find(start, pos, true)
++        if not i then break end
++        pos = i + 1
++        if i % 2 == 1 then
++          local x, x1 = (i - 1) // 2, (i - 1) // 2 + 1
++          if p.insetLeft then
++            if x1 >= W or tile(row, x1) ~= p.insetLeft then goto nextStart end
++            x1 = x1 + 1
++          end
++          local inner = x1
++          while x1 < W and tile(row, x1) == p.inner do x1 = x1 + 1 end
++          if x1 > inner then
++            if p.insetRight then
++              if x1 >= W or tile(row, x1) ~= p.insetRight then goto nextStart end
++              x1 = x1 + 1
++            end
++            local depth = p.depth or p.rows
++            if p.tower then
++              depth = 12
++              while y + depth <= H and depth <= 64 and tile(art[y+depth-1], x) == 15 do depth = depth + 4 end
++              if depth > 64 or y + depth > H then goto nextStart end
++            end
++            local base = art[y + depth - 1]
++            local foundation = tile(base,x) == 78
++            local clipped = p.depth and y + depth == H and tile(base,x) == 15
++            if x1 < W and tile(row, x1) == p.right and ((foundation and tile(base,x1) == 79) or (clipped and tile(base,x1) == 31)) then
++              local intact = true
++              for j = y+1, y+depth-2 do
++                local left, right = tile(art[j],x), tile(art[j],x1)
++                if not ((left==21 and right==25) or (left==37 and right==41) or (left==92 and right==93)
++                    or (left==90 and right==90) or (left==15 and right==31)) then intact=false; break end
++              end
++              if intact then
++                -- Blank facade tiles and passable entrances still belong to the visual footprint.
++                for j=y,y+depth-1 do
++                  solid[j]=solid[j]:sub(1,x)..("\1"):rep(x1-x+1)..solid[j]:sub(x1+2)
++                end
++                for xx = x, x1 do
++                  local edge = xx == x and 1 or xx == x + 1 and 2 or xx == x1 and 4 or xx == x1 - 1 and 3 or 0
++                  found[xx] = found[xx] or {}
++                  found[xx][y] = { rows=depth, flags=id*4+edge*32, inner=inner, roof=p.roof, deepRoof=p.depth~=nil }
++                end
++              end
++            end
++          end
++        end
++        ::nextStart::
++      end
++    end
++  end
++  return found, table.concat(records)
++end
++
++local wallArt = { [37]=15, [38]=10, [40]=10, [41]=31, [92]=15, [93]=31 }
++
++function M.analyze(renderer, profiles, ring, border, groundTiles, roomClasses)
++  local map = renderer.map
++  local W, H = renderer.bodyTilesW, renderer.bodyTilesH
++  local GW, GH = W + ring * 2, H + ring * 2
++  if W < 4 or H < 4 or W % 4 ~= 0 or H % 4 ~= 0 or GW > 16384 // GH then
++    return nil, "unsupported scenery grid"
++  end
++  local boxLimit = (128 * 1024 - GW * GH) // 27 -- 26 packed bytes plus native shape flags
++  local art, body = bodyRows(renderer, groundTiles)
++  local roomTypes = {}
++  local baseType = map.def.tileset=="CAVERN" and 2 or 1
++  if roomClasses then
++    for index,name in ipairs({"table","counter","bed","stool","prop"}) do
++      for _,id in ipairs(roomClasses[name] or {}) do roomTypes[id]=index+1 end
++    end
++  end
++  -- A four-row plant or bed can occupy a single collision cell. Give its
++  -- complete painted silhouette one footprint, including the walkable crown.
++  local full = {}
++  if roomClasses and (roomClasses.prop or roomClasses.bed) then
++    for y=0,H-4,4 do for x=0,W-2,2 do
++      local kind=roomTypes[tile(art[y],x)]
++      if kind==6 or kind==4 then
++        local match,occupied=true,false
++        for j=0,3 do
++          match=match and roomTypes[tile(art[y+j],x)]==kind and roomTypes[tile(art[y+j],x+1)]==kind
++          occupied=occupied or body[y+j]:byte(x+1)==1
++        end
++        if match and occupied then
++          full[y*W+x]=kind
++          for j=0,3 do body[y+j]=body[y+j]:sub(1,x).."\1\1"..body[y+j]:sub(x+3) end
++        end
++      end
++    end end
++  end
++  local typed, records = buildings(art, body, profiles or {}, W, H)
++  local conn = map.def.connections or {}
++  local rows, buckets = {}, {}
++  for y = -ring, H + ring - 1 do
++    local fill = (y < 0 and conn.north or y >= H and conn.south) and "\0" or "\1"
++    rows[y + ring + 1] = (conn.west and "\0" or fill):rep(ring)
++      .. (body[y] or fill:rep(W)) .. (conn.east and "\0" or fill):rep(ring)
++    buckets[y + ring + 1] = {}
++  end
++  local function tid(x, y)
++    if art[y] and x >= 0 and x < W then return tile(art[y], x) end
++    return border[(y % 4) * 4 + x % 4 + 1] or 0
++  end
++  local pairs2, col, ids = {}, {}, {}
++  -- Record runs as endpoint pairs so the solid grid is scanned only once.
++  local runs = {}
++  for x = -ring, W + ring - 1 do
++    local list, start = {}, nil
++    runs[x] = list
++    for y = -ring, H + ring do
++      local row = rows[y + ring + 1]
++      if row and row:byte(x + ring + 1) == 1 then
++        start = start or y
++      elseif start then
++        list[#list + 1] = start
++        list[#list + 1] = y - 1
++        if y - start == 2 then pairs2[tid(x, start) * 65536 + tid(x, y - 1)] = true end
++        start = nil
++      end
++    end
++  end
++  local boxCount = 0
++  local coastalBlocks = {}
++  if groundTiles then
++    for index, block in ipairs(map.tileset.blocks) do
++      local water, stone = false, false
++      for _, id in ipairs(block) do
++        water = water or id == 20
++        stone = stone or id == 42
++      end
++      if water and stone then coastalBlocks[index-1] = true end
++    end
++  end
++  for x = -ring, W + ring - 1 do
++    local function emit(y, n, flags, profile)
++      boxCount = boxCount + 1
++      if boxCount > boxLimit then return end
++      for j = 1, 10 do
++        local offset = j - 1
++        if profile and n > 10 and j > 6 then offset = n - 11 + j end
++        if profile and profile.deepRoof and j >= 4 and j <= 8 then offset = n - 9 + j end
++        ids[j] = j > n and 0 or (profile and j <= profile.roof and tid(profile.inner, y + j - 1) or col[y + offset])
++        if profile and j > profile.roof then ids[j] = wallArt[ids[j]] or ids[j] end
++      end
++      if x < 0 or x >= W or y < 0 or y + n > H then flags = flags + 2 end
++      if not profile and n == 2 and (ids[1]==42 or ids[1]==43) and
++          x>=0 and x<W and y>=0 and y+n<=H and coastalBlocks[map:blockAt(x//4,y//4)] then
++        flags = flags + 32
++      end
++      local bucket = buckets[y + n + ring]
++      bucket[#bucket + 1] = string.pack(boxFormat, x + ring, y + ring, n, flags, table.unpack(ids))
++      if _G.PS2_BOXDUMP and n >= (_G.PS2_BOXDUMP_MINR or 5) then
++        ps2.log(("BOX tx=%d ty0=%d R=%d flags=%d ids=%s"):format(x + ring, y + ring, n, flags, table.concat(ids, ",")))
++      end
++    end
++    local function segment(y, last)
++      local count = last - y + 1
++      if count <= 0 then return end
++      if count >= 3 then
++        for p = 1, math.min(10, count - 1) do
++          local matches = 0
++          for k = y, last - p do if col[k] == col[k + p] then matches = matches + 1 end end
++          if matches * 4 >= (count - p) * 3 then
++            local first = (count - 1) % math.max(p, 2) + 1
++            emit(y, first, 1)
++            for k = y + first, last, math.max(p, 2) do emit(k, math.max(p, 2), 1) end
++            return
++          end
++        end
++      end
++      for k = y, last, 10 do emit(k, math.min(10, last - k + 1), 0) end
++    end
++    local list, tags = runs[x], typed[x]
++    for i = 1, #list, 2 do
++      local y, last = list[i], list[i + 1]
++      for k = y, last do col[k] = tid(x, k) end
++      local first = y
++      if roomClasses then
++        -- Classify both halves of each authored 16px fixture together.
++        -- Its relief must not depend on a similar column elsewhere in the room.
++        while y<=last do
++          local y0, x0 = y-y%2, x-x%2
++          local kind = math.max(roomTypes[tid(x0,y0)] or baseType,roomTypes[tid(x0+1,y0)] or baseType,
++                                roomTypes[tid(x0,y0+1)] or baseType,roomTypes[tid(x0+1,y0+1)] or baseType)
++          local n = math.min(last-y+1,2-y%2)
++          if full[y*W+x0] then n,kind=4,full[y*W+x0] end
++          emit(y,n,kind*32+1)
++          y=y+n
++        end
++        first=y
++      end
++      while y <= last do
++        local tag = tags and tags[y]
++        if tag then
++          segment(first, y - 1)
++          emit(y, tag.rows, tag.flags, tag)
++          y = y + tag.rows
++          first = y
++        elseif last - list[i] >= 2 and y % 2 == 0 and y < last and pairs2[col[y] * 65536 + col[y + 1]] then
++          segment(first, y - 1)
++          emit(y, 2, 1)
++          y = y + 2
++          first = y
++        else
++          y = y + 1
++        end
++      end
++      segment(first, last)
++    end
++    if boxCount > boxLimit then return nil, "scenery column budget exceeded" end
++  end
++  for i = 1, GH do buckets[i] = table.concat(buckets[i]) end
++  return GW, GH, table.concat(rows), table.concat(buckets), records
++end
++
++return M
+diff --git a/src/render/Renderer.lua b/src/render/Renderer.lua
+index c2c8c118..4618869d 100644
+--- a/src/render/Renderer.lua
++++ b/src/render/Renderer.lua
+@@ -81,7 +81,8 @@ end
+ -- for both axes makes the other axis land on a fractional, stretched count.
+ -- Keep separate dpiX/dpiY so each GB pixel covers fitScale() physical pixels
+ -- on BOTH axes (square).
+-local function displayMetrics()
++local ps2_dm_frame, ps2_dm
++local function displayMetricsRaw()
+   local ww, wh = GameViewport.dimensions()
+   local pw, ph = ww, wh
+   pw, ph = GameViewport.pixelDimensions()
+@@ -105,6 +106,15 @@ local function displayMetrics()
+   return ww, wh, pw, ph, dpiX, dpiY, vx, vy, cut
+ end
+ 
++-- PS2 port (perf): the window never changes, and a frame asks for these metrics dozens of times; compute once per frame.
++local function displayMetrics()
++  local f = rawget(_G, "PS2_FRAME")
++  if f and f == ps2_dm_frame and ps2_dm then return ps2_dm[1], ps2_dm[2], ps2_dm[3], ps2_dm[4], ps2_dm[5], ps2_dm[6], ps2_dm[7], ps2_dm[8], ps2_dm[9] end
++  local r1, r2, r3, r4, r5, r6, r7, r8, r9 = displayMetricsRaw()
++  if f then ps2_dm_frame, ps2_dm = f, { r1, r2, r3, r4, r5, r6, r7, r8, r9 } end
++  return r1, r2, r3, r4, r5, r6, r7, r8, r9
++end
++
+ local function positionLift(ph, contentPx, dpiY, cut)
+   if cut then return 0 end
+   return ScreenPosition.lift(ph, contentPx, ScreenPosition.safeTop() * dpiY)
+@@ -189,7 +199,18 @@ function Renderer:worldContext()
+   }
+ end
+ 
++-- PS2 port (perf): fitScale depends only on display metrics, the UI size and the FAITHFUL RATIO cap, none of which change inside a
++-- frame, and a frame asks for it dozens of times; compute once per frame.
++local ps2_fit_frame, ps2_fit_val, ps2_fit_ui
+ function Renderer:fitScale()
++  local f = rawget(_G, "PS2_FRAME")
++  if f and f == ps2_fit_frame and ps2_fit_ui == self.uiWidth then return ps2_fit_val end
++  local v = self:fitScaleRaw()
++  if f then ps2_fit_frame, ps2_fit_val, ps2_fit_ui = f, v, self.uiWidth end
++  return v
++end
++
++function Renderer:fitScaleRaw()
+   local _, _, pw, ph = displayMetrics()
+   local w, h = self:uiSize()
+   local s = math.max(1, math.floor(math.min(pw / w, ph / h)))
+@@ -327,7 +348,17 @@ end
+ -- the whole window with no background peeking at the receded top/bottom
+ -- corners; flat mode returns exactly today's size (growth factor is 1 when
+ -- tilt is inactive).
++local wvs_frame, wvs_self, wvs_off, wvs_ang, wvs_w, wvs_h
+ function Renderer:worldViewSize()
++  -- PS2 port (perf): asked repeatedly per frame; the inputs only change on a zoom or tilt step
++  local pf = rawget(_G, "PS2_FRAME")
++  if pf and pf == wvs_frame and self == wvs_self and Zoom.offset == wvs_off and Tilt.angle == wvs_ang then return wvs_w, wvs_h end
++  local w, h = self:worldViewSizeRaw()
++  if pf then wvs_frame, wvs_self, wvs_off, wvs_ang, wvs_w, wvs_h = pf, self, Zoom.offset, Tilt.angle, w, h end
++  return w, h
++end
++
++function Renderer:worldViewSizeRaw()
+   local _, _, pw, ph, _, dpiY, _, _, cut = displayMetrics()
+   -- FAITHFUL RATIO on mobile.  The world pass deliberately expands to cover the
+   -- WHOLE display, so letterbox voids become more map instead of black bars.
+diff --git a/src/render/TileRenderer.lua b/src/render/TileRenderer.lua
+index 03363172..85b484d4 100644
+--- a/src/render/TileRenderer.lua
++++ b/src/render/TileRenderer.lua
+@@ -22,9 +22,18 @@ local WATER_BORDER_BLOCK = 0x43
+ TileRenderer.VOID_FILLS = { "trees", "water", "black" }
+ TileRenderer.voidFill = "trees"
+ 
++local function overworldBorderMode(map)
++  local mode = TileRenderer.voidFill or "trees"
++  if mode == "trees" and map.def.borderBlock == WATER_BORDER_BLOCK and ps2 then
++    local tilt = package.loaded["src.render.Tilt"]
++    if tilt and tilt.ps2_world and tilt.ps2_world.enabled then return "water" end
++  end
++  return mode
++end
++
+ local function borderBlockFor(map)
+   if map.def.tileset == "OVERWORLD" then
+-    local mode = TileRenderer.voidFill or "trees"
++    local mode = overworldBorderMode(map)
+     if mode == "water" then return WATER_BORDER_BLOCK end
+     if mode == "black" then return false end
+     return TREE_WALL_BLOCK
+@@ -649,6 +658,22 @@ end
+ local function bakeBorderFill(self, block)
+   local border = self.map.tileset.blocks[block + 1]
+   if not border then return end
++  if ps2 and ps2.gfx then
++    -- PS2 port: there are no canvases; paste the block's 16 tiles into a 32x32 ImageData instead (drawn by the native repeat path)
++    local srcId = self.image and self.image.id
++    if not (srcId and ps2.gfx.bake_block and love.__ps2_wrap_image) then return end
++    local key = tostring(srcId) .. ":" .. tostring(block)
++    PS2_BORDER_CACHE = PS2_BORDER_CACHE or {}
++    local nid = PS2_BORDER_CACHE[key]
++    if not nid then
++      local t = {}
++      for i = 1, 16 do t[i] = border[i] or 0 end
++      nid = ps2.gfx.bake_block(srcId, self.map.tileset.tilesPerRow, table.unpack(t)) or false
++      PS2_BORDER_CACHE[key] = nid
++    end
++    if nid then self.borderFill = love.__ps2_wrap_image(nid, 32, 32) end
++    return
++  end
+   -- 32x32 real pixels: a DPI-scaled canvas would bake the border block at a
+   -- fractional texel size and the repeat-wrapped image would then tile at
+   -- non-square pixels (#208, see src/render/PixelCanvas.lua)
+@@ -702,7 +727,7 @@ function TileRenderer:ensureBorderFill()
+   local block = borderBlockFor(self.map)
+   local mode = block == false and "black"
+               or ((self.map.def.tileset == "OVERWORLD")
+-                  and (TileRenderer.voidFill or "trees")
++                  and overworldBorderMode(self.map)
+                   or "map")
+   local ready = (mode == "black")
+                 or (mode == "water" and self.borderWaterTextures)
+@@ -726,6 +751,11 @@ end
+ -- tile the border block across the whole view (world-aligned so it
+ -- meshes seamlessly with the ring batch)
+ function TileRenderer:drawBorderFill(camX, camY, vw, vh)
++  if ps2 and ps2.gfx and self.bodyTilesW then
++    -- PS2 port: the fill is a full-view repeat draw; when the whole view lies inside the map body nothing of it can show
++    local bx, by = math.floor(camX), math.floor(camY)
++    if bx >= 0 and by >= 0 and bx + vw <= self.bodyTilesW * 8 and by + vh <= self.bodyTilesH * 8 then return end
++  end
+   self:ensureBorderFill()
+   if self.borderFillMode == "black" then
+     love.graphics.setColor(0, 0, 0, 1)
+@@ -964,9 +994,97 @@ function TileRenderer:ensureWindow(camX, camY, vw, vh)
+   self.win = { tx0 = tx0, ty0 = ty0, tx1 = tx1, ty1 = ty1 }
+ end
+ 
++-- PS2 port: 3D world (mod ps2_3d_world). Per map, once: find the solid scenery and group each 8px tile column's runs of solid tiles
++-- (at most 6 rows) into volumes. A 16px collision cell that is not walkable (houses, trees, fences, signs, interior walls, furniture, cave
++-- rock) is solid, except water (an animated tile). The native drawbatch (native/ps2/main.c draw_box) folds each volume's tile art up onto
++-- its south face and caps it with a roof; here we hand it a solid/not-solid byte per tile and the volume list sorted far to near.
++local function elevFree(self)
++  if self.elevId and ps2 and ps2.gfx and ps2.gfx.elev_free then ps2.gfx.elev_free(self.elevId) end
++  self.elevId = nil
++  if self.winBatch then self.winBatch.elev = nil end
++end
++
++
++-- Baked per-map elevation data (PS2 port): the analysis below costs 90-860 ms per map at load, so the result (the solid grid and the packed volumes) can be
++-- written once by a bake run (runtime/bake.flag) and read back at load. File: <PS2_BAKE_DIR>/elev/<MAP_ID>.bin, little endian:
++--   u16 version, u16 body tiles w, u16 body tiles h, u16 grid w, u16 grid h, u8 tiles per row, u8 ring, u32 #rows bytes, u32 #packed bytes, rows, packed.
++local BAKE_VER = 3   -- bump whenever the solid-grid / box analysis or tile-class data changes: version-2 bakes predate the 2026-11-29 analyzer and disagreed with the live result (Pallet lab)
++local BAKE_HEAD = "<I2I2I2I2I2I1I1I4I4"
++local function bakePath(map) return (PS2_BAKE_DIR or "") .. "/elev/" .. tostring(map.def.id) .. ".bin" end
++
++local function commitElev(self, wb, map, pw, GW, GH, rowsStr, packedStr, RING, profiles)
++  -- hand the renderer this tileset's tile classes (ledge / cliff / tree / bollard / post / sign) from the 3D World mod's data
++  if ps2.gfx.tile_classes then
++    local CODE = { ledge = 1, cliff = 2, tree = 3, bollard = 4, post = 5, sign = 6, table = 7, stool = 8, bed = 9, counter = 10, prop = 11, cave = 12 }
++    local tcs = pw.tile_classes and pw.tile_classes[map.def.tileset]
++    local bytes = {}
++    for i = 1, 128 do bytes[i] = 0 end
++    if tcs then
++      for cls, ids in pairs(tcs) do
++        local code = CODE[cls]
++        if code then for _, t in ipairs(ids) do if t >= 0 and t < 128 then bytes[t + 1] = code end end end
++      end
++    end
++    ps2.gfx.tile_classes(string.char((table.unpack or unpack)(bytes)))
++  end
++  if _G.PS2_BAKE_WRITE and PS2_BAKE_DIR and ps2.fs and ps2.fs.write then
++    local head = string.pack(BAKE_HEAD, BAKE_VER, self.bodyTilesW, self.bodyTilesH, GW, GH, map.tileset.tilesPerRow, RING, #rowsStr, #packedStr)
++    local blob = head .. rowsStr .. packedStr
++    pcall(ps2.fs.write, bakePath(map), blob)   -- the emulator's host: file system may drop this; the log below is the dependable copy
++    if ps2.log then
++      -- the same bytes as hex lines in the log (a host script turns them back into files): BAKEDATA <map> <chunk> <of> <hex>
++      -- encoded in small slices (one tiny string per byte exhausted the Lua heap and hung the run)
++      local SL = 750
++      local nch = (#blob + SL - 1) // SL
++      local FMT = string.rep("%02x", SL)
++      for ci = 1, nch do
++        local i0 = (ci - 1) * SL + 1
++        local i1 = math.min(#blob, i0 + SL - 1)
++        local fmt = (i1 - i0 + 1 == SL) and FMT or string.rep("%02x", i1 - i0 + 1)
++        ps2.log("BAKEDATA " .. tostring(map.def.id) .. " " .. ci .. " " .. nch .. " " .. string.format(fmt, blob:byte(i0, i1)))
++      end
++    end
++  end
++  local id = ps2.gfx.elev_new(GW, GH, rowsStr, packedStr, map.tileset.tilesPerRow, RING, RING, profiles, map.def.tileset ~= "OVERWORLD" and map.def.tileset ~= "FOREST")
++  self.elevId = id
++  wb.elev = id or false
++  if not id and ps2.log then ps2.log("scenery: using flat tiles for " .. map.id .. " (native elevation unavailable)") end
++end
++
++-- Ordinary play always analyzes the live map. Legacy elevation files omit
++-- block mutations and building profiles, even when their dimensions match.
++local function ps2Elevation(self)
++  local wb = self.winBatch
++  if not wb or wb.elev ~= nil then return end
++  local Tilt = package.loaded["src.render.Tilt"]
++  local pw = Tilt and Tilt.ps2_world
++  if not (pw and pw.enabled and ps2 and ps2.gfx and ps2.gfx.elev_new) then return end
++  local map, ring, border = self.map, 0, {}
++  local profiles
++  if map.def.tileset == "OVERWORLD" then
++    profiles = pw.buildings
++    self:ensureBorderFill()
++    local bb = borderBlockFor(map)
++    if not _G.PS2_NORING and self.borderFillMode == "trees" and bb and map.tileset.blocks[bb + 1] then
++      ring, border = 2, map.tileset.blocks[bb + 1]
++    end
++  end
++  local ts = map.def.tileset
++  local room = ts ~= "OVERWORLD" and ts ~= "FOREST" and ts ~= "PLATEAU"
++  local GW, GH, rows, boxes, params = require("src.render.PS2Scenery").analyze(self, profiles, ring, border,
++    profiles and pw.groundTiles, room and ((pw.tile_classes or {})[ts] or {}))
++  if not GW then
++    wb.elev = false
++    if ps2.log then ps2.log("scenery: using flat tiles for " .. map.id .. " (" .. GH .. ")") end
++    return
++  end
++  commitElev(self, wb, map, pw, GW, GH, rows, boxes, ring, params)
++end
++
+ -- draw the static tile window, then its animated overdraw, at the camera offset
+ function TileRenderer:drawWindow(camX, camY, vw, vh)
+   self:ensureWindow(camX, camY, vw, vh)
++  ps2Elevation(self)
+   if self.winBatch then
+     love.graphics.draw(self.winBatch, -math.floor(camX), -math.floor(camY))
+   end
+@@ -1135,6 +1253,7 @@ end
+ -- them.  Used by :rebuild before it swaps in fresh batches, and by
+ -- :release on eviction.
+ function TileRenderer:releaseBatches()
++  elevFree(self)
+   if self.curBgp then self:setBgp(nil) end
+   for _, img in pairs(self.bgpBorders or {}) do safeRelease(img) end
+   self.bgpBorders = nil
+@@ -1197,6 +1316,7 @@ end
+ -- SpriteBatch is reconstructed; that is the whole point of the windowed draw.
+ function TileRenderer:rebuild()
+   self.win = nil
++  elevFree(self) -- a block swap (Cut tree, card-key door) changes what is solid: rebuilt on the next draw
+ end
+ 
+ -- drop every atlas and every derived animation texture so the next
+diff --git a/src/render/Tilt.lua b/src/render/Tilt.lua
+index 3363cf5e..bdc484ad 100644
+--- a/src/render/Tilt.lua
++++ b/src/render/Tilt.lua
+@@ -31,7 +31,7 @@ Tilt.enabled = false
+ 
+ Tilt.TWEEN_TIME = 0.25
+ Tilt.FOCAL = 1.0
+-Tilt.VIEW_MARGIN = 0.35
++Tilt.VIEW_MARGIN = 0.18
+ 
+ local function ease(t)
+   return t * t * (3 - 2 * t)
+@@ -41,21 +41,32 @@ local function goalFor(level)
+   return math.rad(Tilt.ANGLES_DEG[level + 1] or 0)
+ end
+ 
+-function Tilt.setLevel(level)
++local function aim(level)
+   level = math.floor(tonumber(level) or 0)
+   if level < 0 then level = 0 end
+   if level > 3 then level = 3 end
+   local goal = goalFor(level)
+-  if goal ~= Tilt.goal or level ~= Tilt.level then
++  if goal ~= Tilt.goal then
+     Tilt.from = Tilt.angle
+     Tilt.goal = goal
+     Tilt.t = 0
+   end
+-  Tilt.level = level
+   Tilt.TARGET_ANGLE = goal
+   Tilt.enabled = level > 0
+ end
+ 
++-- Keep the selected camera level independent of the temporary frame-budget cap.
++function Tilt.setLevel(level)
++  Tilt.level = math.max(0, math.min(3, math.floor(tonumber(level) or 0)))
++  Tilt.budgetLevel = nil
++  aim(Tilt.level)
++end
++
++function Tilt.setBudgetLevel(limit)
++  Tilt.budgetLevel = limit
++  aim(math.min(Tilt.level, limit or Tilt.level))
++end
++
+ -- Advance OFF → 15 → 35 → 50 → OFF.  Returns the new level.
+ function Tilt.cycle()
+   Tilt.setLevel((Tilt.level + 1) % 4)
+@@ -68,6 +79,7 @@ function Tilt.toggle()
+ end
+ 
+ function Tilt.reset()
++  Tilt.budgetLevel = nil
+   Tilt.level = 0
+   Tilt.angle = 0
+   Tilt.from = 0
+@@ -78,6 +90,7 @@ function Tilt.reset()
+ end
+ 
+ function Tilt.applyOptions(opts)
++  Tilt.budgetLevel = nil
+   local level = math.floor(tonumber(opts and opts.tilt) or 0)
+   if level < 0 then level = 0 end
+   if level > 3 then level = 3 end
+@@ -117,15 +130,18 @@ function Tilt.gateOK(top, overworld)
+   return Zoom.gateOK(top, overworld)
+ end
+ 
++local gpA, gpS, gpC
+ function Tilt.groundPoint(cx, cy, vw, vh)
+   local a = Tilt.angle
+   if a <= 0 then return cx, cy, 1 end
++  -- PS2 port (perf): once per billboard per frame with the same angle; sin/cos are soft-float on the EE
++  if a ~= gpA then gpA, gpS, gpC = a, math.sin(a), math.cos(a) end
+   local u = cx - vw * 0.5
+   local w = cy - vh * 0.5
+   local d = Tilt.FOCAL * vh
+-  local scale = d / (d - w * math.sin(a))
++  local scale = d / (d - w * gpS)
+   local sx = vw * 0.5 + u * scale
+-  local sy = vh * 0.5 + w * math.cos(a) * scale
++  local sy = vh * 0.5 + w * gpC * scale
+   return sx, sy, scale
+ end
+ 
+@@ -144,12 +160,17 @@ function Tilt.onGround(fx, fy, vw, vh, margin)
+      and fy >= -margin and fy <= (vh or 0) + margin
+ end
+ 
++local vgA, vgF, vgM, vgR
+ function Tilt.viewGrowth()
+   local a = Tilt.angle
+   if a <= 0 then return 1 end
++  -- PS2 port (perf): called several times a frame with an unchanged angle; trig is soft-float on the EE
++  if a == vgA and Tilt.FOCAL == vgF and Tilt.VIEW_MARGIN == vgM then return vgR end
+   local topScale = 1 / (1 + 0.5 * math.sin(a) / Tilt.FOCAL)
+   local base = 1 / (math.cos(a) * topScale)
+-  return base + Tilt.VIEW_MARGIN * (base - 1)
++  vgA, vgF, vgM = a, Tilt.FOCAL, Tilt.VIEW_MARGIN
++  vgR = base + Tilt.VIEW_MARGIN * (base - 1)
++  return vgR
+ end
+ 
+ function Tilt.meshCorners(vw, vh)
+diff --git a/src/render/Zoom.lua b/src/render/Zoom.lua
+index a448870f..e7d950a4 100644
+--- a/src/render/Zoom.lua
++++ b/src/render/Zoom.lua
+@@ -40,8 +40,18 @@ local ShaderFX
+ -- through 2× fit).  zoom.range may widen or shrink the window.
+ -- When the window only fits 1×, 1-S is 0 and there would be no OUT
+ -- levels; keep three survey steps so OPTIONS always has zoom-out.
++local memoFrame, memoS, memoAllow, memoLo, memoHi
+ function Zoom.offsetRange(S)
+   S = math.max(1, math.floor(tonumber(S) or 1))
++  -- PS2 port (perf): asked many times per frame with the same inputs; the answer cannot change inside one frame
++  local pf = PS2_FRAME
++  if pf and pf == memoFrame and S == memoS and Zoom.allowSurvey == memoAllow then return memoLo, memoHi end
++  local lo, hi = Zoom._offsetRange(S)
++  if pf then memoFrame, memoS, memoAllow, memoLo, memoHi = pf, S, Zoom.allowSurvey, lo, hi end
++  return lo, hi
++end
++
++function Zoom._offsetRange(S)
+   local lo, hi = 1 - S, S
+   if Runtime.wantsHook("zoom.range") then
+     lo, hi = Runtime.call("zoom.range", function(a, b) return a, b end, lo, hi, S)
+diff --git a/src/ui/OptionsMenu.lua b/src/ui/OptionsMenu.lua
+index 2a4ecae7..dc11993f 100644
+--- a/src/ui/OptionsMenu.lua
++++ b/src/ui/OptionsMenu.lua
+@@ -710,6 +710,16 @@ local function buildRows(game)
+     end
+     rows = filtered
+   end
++  -- Port hook (PS2): a host may list rows its renderer cannot honour in rawget(_G, "HIDDEN_OPTION_ROWS");
++  -- they are dropped from the menu rather than shown as dead controls.
++  local hidden = rawget(_G, "HIDDEN_OPTION_ROWS")
++  if hidden then
++    local filtered = {}
++    for _, row in ipairs(rows) do
++      if not (row.id and hidden[row.id]) then filtered[#filtered + 1] = row end
++    end
++    rows = filtered
++  end
+   -- A mod's render pipelines are display modes like TILT, so their rows sit
+   -- with it rather than at the end of the list where a mod's own
+   -- ui.options.rows additions land.  Nothing registered means nothing
+diff --git a/src/world/MapLoader.lua b/src/world/MapLoader.lua
+index c52e3ed4..6f9416fe 100644
+--- a/src/world/MapLoader.lua
++++ b/src/world/MapLoader.lua
+@@ -30,7 +30,18 @@ local function touch(mapId)
+   lru[mapId] = accessSeq
+ end
+ 
+-local function build(data, mapId)
++-- A connected map still exists for collisions, scripts and sprite placement while
++-- its palette atlas and renderer wait for the first consumer.
++local deferredMap = { __index = function(map, key)
++  if key ~= "renderer" then return Map[key] end
++  local renderer = TileRenderer.new(map, map.renderData)
++  map.renderData = nil
++  map.renderer = renderer
++  setmetatable(map, Map)
++  return renderer
++end }
++
++local function build(data, mapId, deferRenderer)
+   local def = data.maps[mapId]
+   assert(def, "unknown map: " .. tostring(mapId) ..
+          " (not in the maps registry)")
+@@ -41,16 +52,21 @@ local function build(data, mapId)
+   -- warp tiles are stored per tileset macro name; the generated tilesets
+   -- module carries them in the tileset entry itself
+   local map = Map.new(def, tilesetDef)
+-  map.renderer = TileRenderer.new(map, data)
++  if deferRenderer then
++    map.renderData = data
++    setmetatable(map, deferredMap)
++  else
++    map.renderer = TileRenderer.new(map, data)
++  end
+   cache[mapId] = map
+   touch(mapId)
+   return map
+ end
+ 
+-function MapLoader.load(data, mapId)
++function MapLoader.load(data, mapId, deferRenderer)
+   local m = cache[mapId]
+   if m then touch(mapId); return m end
+-  return build(data, mapId)
++  return build(data, mapId, deferRenderer)
+ end
+ 
+ -- the live instance for a map id, or nil when it has not been loaded;
+@@ -70,7 +86,7 @@ function MapLoader.evict(mapId)
+   if not m then return false end
+   cache[mapId] = nil
+   lru[mapId] = nil
+-  local r = m.renderer
++  local r = rawget(m, "renderer")
+   if r and r.release then pcall(r.release, r) end
+   return true
+ end
+diff --git a/src/world/OverworldController.lua b/src/world/OverworldController.lua
+index add1c19f..9e72d70d 100644
+--- a/src/world/OverworldController.lua
++++ b/src/world/OverworldController.lua
+@@ -756,7 +756,7 @@ function OverworldState:rebuildNeighbors()
+                                                      math.floor(vw / 2) + 64,
+                                                      math.floor(vh / 2) + 64)) do
+     keep[n.id] = true
+-    local m = MapLoader.load(Game.data, n.id)
++    local m = MapLoader.load(Game.data, n.id, ps2 ~= nil)
+     table.insert(self.neighbors, { map = m, ox = n.ox, oy = n.oy })
+   end
+   -- bound resident memory: drop maps behind us that are neither current nor
+@@ -1085,7 +1085,6 @@ end
+ -- (7,6)-(11,10) onto slot 1 (engine/gfx/palettes.asm:345-391).  Without
+ -- that zone the pic wears the route/town palette and looks washed out.
+ function OverworldState:sgbPalettes()
+-  local PaletteFX = require("src.render.PaletteFX")
+   local mapName = self:screenPaletteName()
+   if self.emote and self.emote.pikaPic then
+     local base = PaletteFX.pal(Game.data, mapName)
+@@ -1121,7 +1120,6 @@ function OverworldState.perMapWorldPalettes()
+ end
+ 
+ function OverworldState:sgbWorldZones()
+-  local PaletteFX = require("src.render.PaletteFX")
+   if PaletteFX.usesGbcPack() and self.map.renderer and self.map.renderer.gbcAtlas then
+     return {}
+   end
+@@ -6542,6 +6540,15 @@ local function ghostDrawOrder(a, b)
+   return a.npc.py + a.oy < b.npc.py + b.oy
+ end
+ 
++local function insertionSort(t, less)
++  for i = 2, #t do
++    local v = t[i]
++    local j = i - 1
++    while j >= 1 and less(v, t[j]) do t[j + 1] = t[j]; j = j - 1 end
++    t[j + 1] = v
++  end
++end
++
+ local function entityDrawOrder(a, b)
+   if a.py ~= b.py then return a.py < b.py end
+   -- a fresh warp spawn parks the follower on the player's own cell
+@@ -6638,6 +6645,18 @@ function OverworldState:drawWorld()
+     PaletteFX.setShadeMap((self.dark and not battleOverWorld)
+                           and PaletteFX.DARK_BGP or self:poisonShadeMap())
+   end
++  local cam = self.camera
++  local bgY = cam.y + (self.bgShakeY or 0)
++  local vw, vh = Game.renderer:worldViewSize()
++  if ps2 then
++    -- Canvas includes the tilt margin. Allow two border tiles plus a full
++    -- ten-row silhouette to project across its edge before deferring a map.
++    for _, nb in ipairs(self.neighbors) do
++      local def = nb.map.def
++      nb.offscreen = nb.ox > cam.x + vw + 96 or nb.oy > bgY + vh + 96
++        or nb.ox + def.width * 32 < cam.x - 96 or nb.oy + def.height * 32 < bgY - 96
++    end
++  end
+   local tiles = self.map and self.map.renderer
+   self.boltBaked = nil
+   if tiles and tiles.setBgp then
+@@ -6647,7 +6666,7 @@ function OverworldState:drawWorld()
+     local bolt = e and not battleOverWorld and e.bgp or nil
+     local neighbors = self.neighbors
+     for i = 1, neighbors and #neighbors or 0 do
+-      local r = neighbors[i].map.renderer
++      local r = not neighbors[i].offscreen and neighbors[i].map.renderer
+       if r and r.setBgp then
+         if prebake then
+           r:bgpImage(0xC0)
+@@ -6671,17 +6690,14 @@ function OverworldState:drawWorld()
+   -- the player, so it can flicker the arrow tiles between the blur and
+   -- static graphic (engine/overworld/spinners.asm LoadSpinnerArrowTiles)
+   TileRenderer.setSpinning(self.spinnerSliding or false, self.spinnerLeft)
+-  local cam = self.camera
+   -- ShakeElevator's oscillation (engine/overworld/elevator.asm) writes
+   -- hSCY, which scrolls the BG layer only -- tiles bounce while OAM
+   -- sprites stay put.  ElevatorShake drives bgShakeY; zero elsewhere.
+-  local bgY = cam.y + (self.bgShakeY or 0)
+   -- engine/battle/battle_transitions.asm:28
+   if self.battleOamKeep ~= nil and Game.renderer then
+     Game.renderer.wipeSprites = self.wipeSpritesFn
+   end
+   -- border block tiled behind everything the ring doesn't reach
+-  local vw, vh = Game.renderer:worldViewSize()
+   -- Only things that actually stand (player, NPCs, ghosts, items and the FX
+   -- attached to them) leave the ground canvas to billboard upright in a
+   -- separate pass anchored to the projected ground (:billboard).  Everything
+@@ -6706,7 +6722,7 @@ function OverworldState:drawWorld()
+     self.map.renderer:drawBorderFill(cam.x, bgY, vw, vh)
+     self.map.renderer:draw(cam.x, bgY, vw, vh)
+     for _, nb in ipairs(self.neighbors) do
+-      nb.map.renderer:drawMapOnly(cam.x - nb.ox, bgY - nb.oy, vw, vh)
++      if not nb.offscreen then nb.map.renderer:drawMapOnly(cam.x - nb.ox, bgY - nb.oy, vw, vh) end
+     end
+     self:drawShipAnim(cam.x, bgY)
+   end
+@@ -6715,8 +6731,10 @@ function OverworldState:drawWorld()
+   local zones = tilt and self.sgbWorldZones and self:sgbWorldZones() or nil
+ 
+   -- ghost NPCs on neighbor maps, y-sorted among themselves
+-  table.sort(self.ghosts, ghostDrawOrder)
+-  table.sort(self.entities, entityDrawOrder)
++  -- PS2 port (perf): the lists are almost always already in order frame to frame; an insertion sort is one comparison per element then,
++  -- where table.sort pays n log n comparator calls
++  insertionSort(self.ghosts, ghostDrawOrder)
++  insertionSort(self.entities, entityDrawOrder)
+ 
+   if pipelineId then
+     -- === PIPELINE PATH: a mod owns the world pass. ======================
+@@ -6819,7 +6837,7 @@ function OverworldState:drawWorld()
+       self.map.renderer:drawBorderFill(cam.x, bgY, vw, vh)
+       self.map.renderer:draw(cam.x, bgY, vw, vh)
+       for _, nb in ipairs(self.neighbors) do
+-        nb.map.renderer:drawMapOnly(cam.x - nb.ox, bgY - nb.oy, vw, vh)
++        if not nb.offscreen then nb.map.renderer:drawMapOnly(cam.x - nb.ox, bgY - nb.oy, vw, vh) end
+       end
+       self:drawShipAnim(cam.x, bgY)
+     end
+@@ -6897,14 +6915,18 @@ function OverworldState:drawWorld()
+     -- rows project higher/smaller, so back-to-front is just ascending
+     -- baseline y.
+     local items = {}
++    -- PS2 port (perf): neighbour-map ghosts and entities whose foot lies far outside the ground canvas can never be on screen;
++    -- skip them here instead of sorting them and visiting each (about 25 per frame, about 0.7 ms each of sprite and palette work).
+     for _, g in ipairs(self.ghosts) do
+-      if self.battleOamKeep == nil then
++      if self.battleOamKeep == nil
++         and Tilt.onGround(g.npc.px - cam.x + g.ox + 8, g.npc.py - cam.y + g.oy + 16, vw, vh, 48) then
+         items[#items + 1] = { y = g.npc.py + g.oy + 16, kind = "ghost", g = g }
+       end
+     end
+     for _, e in ipairs(self.entities) do
+       if not ((self.flyAnim or self.flyArrive or self.playerHidden)
+-              and e == self.player) and not self:oamCulled(e) then
++              and e == self.player) and not self:oamCulled(e)
++         and Tilt.onGround(e.px - cam.x + 8, e.py - cam.y + 16, vw, vh, 48) then
+         items[#items + 1] = { y = e.py + 16, kind = "entity", e = e }
+       end
+     end

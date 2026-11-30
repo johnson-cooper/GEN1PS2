@@ -1,0 +1,21 @@
+project: pokered-ps2
+toolchain: gcc
+targets:
+  - name: lua54
+    type: ee_lib
+    sources:
+      - vendor/lua/*.c
+    include_dirs: [vendor/lua]
+    opt: -O2
+
+  - name: pokered
+    type: ee
+    sources:
+      - native/ps2/main.c
+      - native/ps2/audio.c
+      - native/ps2/mcio.c
+      - native/ps2/bootdev.c
+    include_dirs: [vendor/lua]
+    libs: [lua54, audio, patches, filexio, mc, gskit, dmakit, pad, png, z, m]
+    embed_irx: [audio, iomanx, filexio, bdm, bdmfs_fatfs, usbd, usbmass_bd, mmceman]
+    opt: -O2

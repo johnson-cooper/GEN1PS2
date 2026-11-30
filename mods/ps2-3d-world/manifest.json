@@ -1,0 +1,17 @@
+{
+  "id": "ps2_3d_world",
+  "name": "3D World (PS2)",
+  "author": "ps2gen1recomp",
+  "version": "0.1.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "GRAPHICS",
+  "game_version": "0.0.0-dev || >=0.1.37 <2.0.0",
+  "priority": 140,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Extrudes solid scenery (houses, trees, fences, signs, walls, furniture) into raised blocks in TILT view, drawn natively on the PS2 within a fixed per-frame budget. Turn TILT on in OPTIONS to see it."
+}

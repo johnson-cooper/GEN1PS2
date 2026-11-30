@@ -1,0 +1,68 @@
+--- a/runtime/facade.lua
++++ b/runtime/facade.lua
+@@ -93,8 +93,14 @@
+ 
+   -- ---- options
+ 
++  -- PS2 port (perf): features read options many times a frame; the prefixed key is the same string every time, so build it once
++  local keyCache = {}
+   local function optionKey(key)
+-    return optionset.prefixed(feature.id, tostring(key))
++    local cached = keyCache[key]
++    if cached then return cached end
++    cached = optionset.prefixed(feature.id, tostring(key))
++    if type(key) == "string" then keyCache[key] = cached end
++    return cached
+   end
+ 
+   facade.options = {
+@@ -135,20 +141,43 @@
+   -- checkpoint slots.  Prefixing keeps them apart, and it does so without the
+   -- features knowing -- they read back exactly what they wrote.
+ 
++  -- PS2 port (perf): features call these every frame; the wrapper per method and the prefixed key per key are built once
++  -- instead of a closure, an args table and a concatenated string on every call
+   local function keyedProxy(realTable, keyPosition)
+     if not realTable then return nil end
++    local wrappers, joined = {}, {}
++    local function jk(k)
++      local j = joined[k]
++      if not j then j = joinKey(feature.id, k); joined[k] = j end
++      return j
++    end
+     return setmetatable({}, {
+       __index = function(_, name)
+         local real = realTable[name]
+         if type(real) ~= "function" then return real end
+-        return function(_, ...)
+-          local count = select("#", ...)
+-          local args = { ... }
+-          if type(args[keyPosition]) == "string" then
+-            args[keyPosition] = joinKey(feature.id, args[keyPosition])
++        local w = wrappers[name]
++        if w and w.real == real then return w.fn end
++        local fn
++        if keyPosition == 1 then
++          fn = function(_, k, ...)
++            if type(k) == "string" then k = jk(k) end
++            return real(realTable, k, ...)
++          end
++        elseif keyPosition == 2 then
++          fn = function(_, a, k, ...)
++            if type(k) == "string" then k = jk(k) end
++            return real(realTable, a, k, ...)
++          end
++        else
++          fn = function(_, ...)
++            local count = select("#", ...)
++            local args = { ... }
++            if type(args[keyPosition]) == "string" then args[keyPosition] = joinKey(feature.id, args[keyPosition]) end
++            return real(realTable, unpack(args, 1, count))
+           end
+-          return real(realTable, unpack(args, 1, count))
+         end
++        wrappers[name] = { real = real, fn = fn }
++        return fn
+       end,
+     })
+   end

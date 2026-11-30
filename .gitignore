@@ -1,0 +1,24 @@
+# Copyrighted / generated game data - never commit
+*.gb
+*.gbc
+*.sav
+*.pcm
+*.rgba
+*.png
+*.jpg
+*.elf
+*.dat
+*.luac
+local_game_data/
+upstream/
+build/
+dist/
+bake/
+saves/
+runtime/*.flag
+ps2port.local.json
+# third-party mods are not ours to redistribute
+mods/*
+!mods/README.md
+!mods/ps2-3d-world/
+!mods/ps2-3d-characters/
