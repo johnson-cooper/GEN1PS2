@@ -4,11 +4,23 @@ Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC
 (https://github.com/bryanthaboi/gen1recomp). See `upstream/LICENSE.MD` (GPLv3 + additional terms).
 The upstream proprietary Launcher files are **not** used or copied.
 
-**Honest summary: this is Milestone 1 (native bring-up). The real Pokémon Red engine does not run yet.**
+## Current status
 
-> Update: the port has since been confirmed working on real PS2 hardware (reported by the project owner). The measurements below were taken in PCSX2 unless stated otherwise.
+**The port is complete enough to play and runs great on real PlayStation 2 hardware** (confirmed by the project owner). It is no longer a bring-up:
+the real Pokémon Red engine runs end to end on the console.
 
-## Verified (PCSX2; hardware confirmation noted above)
+- **Gameplay:** the real Lua engine boots to the title screen, runs the intro, naming screen, overworld, battles, menus, saves and loads.
+- **Video and input:** native gsKit renderer (colour, scissoring, tinting, sprite batches), DualShock 2 input.
+- **Audio:** music, effects and cries are rendered on the host once and streamed/mixed natively.
+- **Saves:** memory card (`mc0:/POKERED`) with a host-folder fallback; mass-storage/USB boot supported.
+- **Mods:** the engine mod loader works; a subset of mods runs within the memory budget (`docs/PS2_MOD_COMPATIBILITY.md`).
+- **3D World and 3D Characters** (this project's mods): tilted overworld with extruded buildings, trees, ledges, cliffs and props. 35° is the default (60 fps target), 50° is an option, and a governor lowers detail on heavy maps. No pre-baking is required.
+- **Still open:** detailed on-hardware measurements (frame rate per map, memory, audio timing) have not been recorded; the furniture classes and crossed-card trees in the 3D World are written but not checked in-game; cliff pillars, thin spikes and some roof corners are imperfect; Red only (no Blue/Yellow/Gen 2+); no save-slot UI.
+
+Everything below is the chronological engineering log, kept for the record. It starts at the first bring-up milestone, so older sections describe the state at that time
+(for example "does not run yet", "not started", "untested"), and measurements are from PCSX2 unless a line says otherwise.
+
+## Milestone 1 log: verified in PCSX2 (historical)
 - ROM found, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, 1,048,576 bytes; matches `tools/rom_manifest.json` (`romSha1`).
   Path recorded in `ps2port.local.json` (git-ignored). ROM was not modified.
 - Upstream commit: `53ad85ca5480cb6d52a578e01c24854ae21ae242` (cloned to `upstream/`, git-ignored).
@@ -209,19 +221,15 @@ Verified from the PCSX2 console log (not by visuals): all stages OK, "generated 
 - Not done: save-slot UI for several playthroughs; per-mod data on card; behaviour with a full card
   (writes would fail and the engine reports "save failed"); real HDD/USB save locations; saves written at the moment of a scene cut are mid-cutscene states (engine behaviour).
 
-## Not started
-LÖVE compatibility layer (graphics/image/quads/spritebatch/canvas/filesystem/audio),
-Lua 5.1/LuaJIT compatibility shims (`bit`, `unpack`, `setfenv`, `loadstring`, FFI), ROM extraction
-and asset packer, texture upload/VRAM manager, audio (audsrv), saves, storage devices,
-mod loader decoupling from carts, mod manager, debug overlay, crash screen, benchmarks, LLVM build.
-
-## Next steps (in order)
-1. Pad-read verification and a native `ps2.fs` test against `host:` / `mass:`.
-2. Run upstream headless extraction on the Windows host into `local_game_data/` (private).
-3. Audit the Red boot path (`main.lua` → `src/core/Game.lua`) and list the LÖVE API surface actually used;
-   write `docs/PS2_PORT_AUDIT.md` from that.
-4. Prototype the module-pruning + bytecode precompile pipeline and measure the Lua heap for loading game data.
-5. Texture path: indexed PNG-free asset packer, gsKit texture upload, quads/spritebatch.
+## Open items (replaces the old "Not started" and "Next steps" lists)
+Done since those lists were written: the LÖVE compatibility layer, the Lua 5.1/LuaJIT shims, ROM extraction and asset packer, texture upload and VRAM pool, audio, saves,
+storage-device boot, the mod loader, bytecode precompile and lazy module loading, and the 3D World.
+Still open:
+1. Record real-hardware measurements (frame rate by map, memory headroom, audio underruns, load times).
+2. Check the interior furniture classes and the crossed-card trees in-game.
+3. Fix the remaining 3D World shape issues (cliff pillars, thin spikes, roof corners); optionally build baked per-face building geometry (a decimation demo is in `tools/pv_decimate_demo.py`).
+4. Save-slot UI, behaviour with a full memory card, per-mod data on the card.
+5. Debug overlay and crash screen; benchmarks beyond the existing scripts.
 
 ## Dev helpers
 - `tools/capture_pcsx2.ps1 -Out file.png` screenshots the PCSX2 window (title contains `pokered`).
