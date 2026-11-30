@@ -6,7 +6,9 @@ The upstream proprietary Launcher files are **not** used or copied.
 
 **Honest summary: this is Milestone 1 (native bring-up). The real Pokémon Red engine does not run yet.**
 
-## Verified (PCSX2 only; no physical PS2 testing)
+> Update: the port has since been confirmed working on real PS2 hardware (reported by the project owner). The measurements below were taken in PCSX2 unless stated otherwise.
+
+## Verified (PCSX2; hardware confirmation noted above)
 - ROM found, SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`, 1,048,576 bytes; matches `tools/rom_manifest.json` (`romSha1`).
   Path recorded in `ps2port.local.json` (git-ignored). ROM was not modified.
 - Upstream commit: `53ad85ca5480cb6d52a578e01c24854ae21ae242` (cloned to `upstream/`, git-ignored).

@@ -11,10 +11,11 @@ project's source files. You supply your own legally obtained ROM and build every
 
 ## Status (read this first)
 
-This is a work in progress, tested **only in the PCSX2 emulator**. It has **not** been run on real PS2 hardware, so performance, audio timing,
-memory-card saves and USB/MMCE boot are unverified there.
+This is a work in progress. The port has been **confirmed working on real PlayStation 2 hardware** (reported by the project owner) and is developed and
+tested day to day in the PCSX2 emulator. Detailed hardware measurements (frame rate per map, memory use, audio timing) have not been recorded yet, so
+the performance numbers in the docs are PCSX2 figures unless they say otherwise.
 
-What works in PCSX2:
+What works:
 - Boots a native ELF, runs the real Lua engine on the EE (title screen, intro, naming screen, overworld, battles, menus).
 - gsKit rendering with a 160x144 viewport, PNG decoding, sprite batches, tinting and scissoring.
 - Input through the DualShock 2.
@@ -23,11 +24,11 @@ What works in PCSX2:
 - Mods (a subset; memory is the limit, see `docs/PS2_MOD_COMPATIBILITY.md`).
 - Optional 3D World mod: tilted perspective overworld with extruded buildings, trees, ledges, cliffs and props, and 3D characters.
   35° tilt is the default (60 fps target on dense maps); 50° is an option; a runtime governor lowers prop detail and then the tilt if a map is too heavy.
+  No pre-baking step is needed for it (see [step 8](#8-optional-pre-bake-per-map-elevation)).
 
 Known limitations: the 3D World is approximate and not pixel-matched to any reference (no depth buffer on the PS2 GS, so it draws in painter's order);
 some maps are heavy and step down to 15° or flat detail; a few shapes (cliff pillars, thin spikes, roof corners) are imperfect; indoor furniture
-classes and the crossed-card trees were written but have not been checked in-game; 35 of 224 maps could not be pre-baked in my last run (they fall back to
-a slower load-time analysis). Battles are 2D. Pokémon Red only (no Blue/Yellow/Gen 2+ support).
+classes and the crossed-card trees were written but have not been checked in-game. Battles are 2D. Pokémon Red only (no Blue/Yellow/Gen 2+ support).
 
 Honest history and measurements are in [`PORT_STATUS.md`](PORT_STATUS.md) and [`docs/`](docs/).
 
@@ -56,7 +57,7 @@ mods/ps2-3d-world, mods/ps2-3d-characters   (this project's own mods)
 - PS2Build (the `ps2build` CLI with the GCC toolchain and the ps2dev SDK; packages used: `audio`, `patches`, `filexio`, `mc`, `gskit`, `dmakit`, `pad`, `png`, `z`, `m`).
 - Git, Python 3 with Pillow (`pip install pillow`; the upstream ROM extractor needs it).
 - MSYS2 mingw-w64 GCC (for the host Lua used by the packers), `C:\msys64\mingw64\bin` on PATH.
-- PCSX2 (2.x) for testing, or a PS2 with a USB drive / MMCE card for hardware (untested).
+- PCSX2 (2.x) for testing, or a PS2 with a USB drive / MMCE card for hardware.
 
 ## Build
 
@@ -151,15 +152,18 @@ Third-party gen1recomp mods are not included; install any you want into `mods/` 
 
 ### 8. Optional: pre-bake per-map elevation
 
-`ps2Elevation` analysis costs about 90–860 ms per map at load. `tools/bake_all.sh` runs the game in PCSX2 in chunks and rebuilds a `bake/elev/<MAP>.bin` per map from the
-emulator log (PCSX2 discards file writes, so data is logged as hex and rebuilt by `tools/bake_extract.lua`). Files are derived from your game data and must not be
-distributed. Missing maps fall back to the live analysis. The script restarts PCSX2 repeatedly; very low free memory can make a chunk stall, in which case re-run it
-(it keeps what it already produced; `tools/bake_all.sh <chunk> <start_index>`).
+**Not required.** The 3D World works without any baking; per the project's [voxel report](docs/PS2_VOXEL_FINAL_REPORT.md) no scenery bake is needed, and the game analyses each map when it loads.
+The bake is only an optional experiment to shave load time: the elevation analysis costs roughly 90–860 ms per map in PCSX2, and baked files (`bake/elev/<MAP>.bin`) skip it.
+If you want it, `tools/bake_all.sh` runs the game in PCSX2 in chunks and rebuilds the files from the emulator log (PCSX2 discards file writes, so data is logged as hex and
+decoded by `tools/bake_extract.lua`). Maps without a baked file, or with a mismatching one, simply use the normal load-time analysis, so a partial bake is harmless.
+The files are derived from your game data and must not be distributed. The script restarts PCSX2 repeatedly and keeps files it already made
+(`tools/bake_all.sh <chunk> <start_index>`); very low free memory can stall a chunk, in which case re-run it.
 
-### 9. Real hardware (untested)
+### 9. Real hardware
 
-`tools/make_usb_folder.ps1` assembles a self-contained `dist\POKERED` folder (ELF, runtime, bytecode, audio, mods, trimmed upstream, saves) for a FAT32/exFAT USB drive or an MMCE
-card. Copy it to the device and launch `pokered.elf` with a loader that can run ELFs from that device. Please report results.
+The port has been confirmed working on a real PS2. `tools/make_usb_folder.ps1` assembles a self-contained `dist\POKERED` folder (ELF, runtime, bytecode, audio, mods,
+trimmed upstream, saves) for a FAT32/exFAT USB drive or an MMCE card. Copy it to the device and launch `pokered.elf` with a loader that can run ELFs from that device.
+Hardware results (which console model, loader and storage device you used, and how it ran) are very welcome as issues.
 
 ## Developer notes
 
@@ -173,7 +177,7 @@ card. Copy it to the device and launch `pokered.elf` with a loader that can run 
 ## Legal
 
 - This project is not affiliated with or endorsed by Nintendo, Game Freak, The Pokémon Company or Creatures Inc. Pokémon and related names are trademarks of their owners.
-- No copyrighted game material is in this repository. The build reads a ROM you must own. Extracted data, rendered audio, baked files, screenshots and the ELF built from them stay on your machine. `.gitignore` excludes them; please keep it that way.
+- No copyrighted game material is in this repository. The build reads a ROM you must own. Extracted data, rendered audio, any baked files, screenshots and the ELF built from them stay on your machine. `.gitignore` excludes them; please keep it that way.
 - Licence: the upstream engine is **GPLv3 with additional terms** ([`LICENSE.MD`](LICENSE.MD), copied from upstream). The PS2 code, patches and tools here are provided under the same terms.
   Per those terms, the credit line above must stay in this README and in any in-app credits, the license file and notices must be kept, and the upstream Launcher (listed in `LICENSE.MD`, term 2) is proprietary and is not used or included.
 - `vendor/lua` is Lua 5.4 under the MIT license (`vendor/lua/LICENSE`). Other tools (PS2Build, ps2dev, gsKit, PCSX2) have their own licenses.
