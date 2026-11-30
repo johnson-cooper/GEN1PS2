@@ -22,3 +22,5 @@ mods/*
 !mods/README.md
 !mods/ps2-3d-world/
 !mods/ps2-3d-characters/
+dist_release/
+game_data_pack/

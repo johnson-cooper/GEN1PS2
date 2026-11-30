@@ -32,6 +32,18 @@ classes and the crossed-card trees were written but have not been checked in-gam
 
 Honest history and measurements are in [`PORT_STATUS.md`](PORT_STATUS.md) and [`docs/`](docs/).
 
+## Playing it (for players)
+
+You need three things, and only the first can be downloaded: the release package (the ELF, runtime, engine bytecode and mods; no game data), a game-data pack built **from your own Pokémon Red ROM**,
+and a PS2 with a way to run an ELF from USB or an MMCE card (or PCSX2).
+
+1. Get the release package (zip) and unpack it.
+2. Build your game-data pack from your ROM (SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`) with `tools/make_game_data.ps1 -Rom "Pokemon Red.gb"` (Windows, needs Python + Pillow and MSYS2 gcc;
+   it takes a few minutes, mostly audio rendering). A browser-based builder is planned but not built yet.
+3. Copy the pack's folders (`upstream`, `bytecode`, `audio_pcm`) over the unpacked release, copy the result to a FAT32/exFAT USB drive or MMCE card, and launch `pokered.elf`.
+
+Nothing in the release or in this repository contains game data, and the pack you build must not be shared. Details, what is and is not shippable, and the website plan: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+
 ## How it fits together
 
 ```
