@@ -4,9 +4,7 @@ name: Publish the website
 # The site contains only our code and the release package (no ROM, no game data): the player's ROM is processed in their browser.
 # It needs a GitHub Release carrying GEN1PS2-release.zip (made with tools/make_release.ps1 -Zip).
 on:
-  workflow_dispatch:
-  release:
-    types: [published, edited]
+  workflow_dispatch:   # run this (on main) after publishing a new release: the github-pages environment only deploys from main, not from tags
   push:
     branches: [main]
     paths: ["web/**", "vendor/lua/**", "tools/host/lua.c", ".github/workflows/pages.yml"]
