@@ -1,0 +1,3 @@
+source: https://github.com/bryanthaboi/gen1recomp
+
+ported to ps2 by: https://github.com/johnson-cooper

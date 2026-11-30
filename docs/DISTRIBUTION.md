@@ -51,21 +51,26 @@ python tools/gen1ps2.py mods list
 renders the audio, and leaves a folder you can put on the USB drive as is. Tested on Windows (the Lua helper scripts also have POSIX code paths for macOS/Linux, which are untested; building the host Lua there needs a C compiler).
 The same tool installs the recommended mods that cannot be shipped (`docs/MODS.md`).
 
-### Website (GitHub Pages + WebAssembly): feasible, not built yet
+### Website (GitHub Pages + WebAssembly): built
 
-Everything above runs on the player's machine, so it can run in the browser without the ROM ever leaving it, and the site would host only our code (no game data, no ROM). Parts:
+`web/` holds a static page that does the whole job in the player's browser; the ROM never leaves the machine and the site hosts only our code and the release package (no game data).
 
-| Step | Browser engine | Status |
+| Step | Engine | Verified |
 |---|---|---|
-| ROM check (SHA-1) | Web Crypto | trivial |
-| Graphics + base tables (`build_rom_data.py`) | **Pyodide** with its Pillow package, upstream script unchanged | **Proven**: ran in Node/Pyodide in 2.6 s, 513 files, every PNG pixel-identical to the desktop output (`tools/web/pyodide_spike.mjs`) |
-| Text labels + audio programs (`extract_lua.lua`) | Lua compiled to WebAssembly | not tried; needs the host-tool I/O (`mkdir`, `popen`) replaced by an in-memory file system |
-| Bytecode for the tables | **our own Lua build** (`vendor/lua`, 64-bit int + 32-bit float) compiled with Emscripten in CI; a stock WASM Lua (64-bit doubles) writes a different bytecode header and would not load on the console | not tried; alternative: ship the tables as source and let the console compile them (slower, more RAM) |
-| Audio render (`render_audio.lua`) | same Lua/WASM, in a Web Worker | not tried; expect minutes and about 90 MB of output |
-| Packaging | `fflate`/zip streaming, or the File System Access API to write straight into a chosen folder | standard |
+| ROM check (SHA-1, size) | Web Crypto | yes |
+| Graphics + base tables (`build_rom_data.py`, unchanged) | Pyodide + Pillow | yes: 18 + 495 files; PNGs are pixel-identical to the desktop output (byte differences are only the PNG encoder) |
+| Text labels + audio programs (`extract_lua.lua`) | our PS2-format Lua (`vendor/lua`, 64-bit int / 32-bit float) built to WebAssembly with Emscripten (`web/lua_web.c`, `web/build_lua.*`) | yes: identical to the native build |
+| Bytecode for the tables (`bytecode_pack.lua`) | same Lua/WASM, so the bytecode header matches the console | yes: byte-identical |
+| Audio (`render_audio.lua`) | same Lua/WASM | yes: all 435 files byte-identical |
+| Packaging | fflate streaming zip, downloaded from the page | yes |
 
-Hosting constraints that shape the design: the page, the Lua/WASM build and the engine source (needed by the extractors) are produced in CI from this repository and the pinned upstream commit, and published to Pages; the ROM and every extracted byte stay in the browser.
-Browsers cannot fetch GitHub Release assets cross-origin, so the page should serve the release zip from its own origin if it is to hand players a single ready-to-copy folder.
+The browser pipeline (`web/pipeline.mjs`) is shared with a Node test (`web/test_node.mjs`). Its output, compared with the copy of the game that runs on the console, differs only in PNG file bytes (same pixels); every table, bytecode file and audio file is byte-identical. Node run time: about 4 minutes with audio.
+Hosting: `.github/workflows/pages.yml` builds the Lua with Emscripten, downloads `GEN1PS2-release.zip` from the latest GitHub Release, and publishes the site. Browsers cannot fetch GitHub Release assets cross-origin, which is why the workflow copies the package onto the Pages site itself.
+To work on it locally: `web/build_lua.ps1` (or `.sh`) with Emscripten activated, then serve a folder containing `index.html`, `app.js`, `worker.mjs`, `pipeline.mjs`, `dist/lua.{js,wasm}` and `release/gen1ps2-release.zip`.
+
+Release layout, for PS2 app launchers: `APPS/GME_gen1ps2/` (the game, with `gen1ps2.ELF`, `APPINFO.PBT`, `title.cfg`), `ART/` (cover), `credits.txt`. The launcher files and credits come from `release_extras/`; see the cover-art note below.
+
+**Cover art.** The cover (`ART/gen1ps2.elf_COV.png`, also shown on the site as `web/img/cover.png`) is original artwork supplied by the maintainer. Whoever publishes a build is responsible for having the rights to anything they put in it; `make_release.ps1 -NoCover` leaves the cover out.
 
 ## Checklist before publishing a release
 

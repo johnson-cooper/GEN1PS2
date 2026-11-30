@@ -1,0 +1,7 @@
+{
+  "name": "gen1ps2-web",
+  "private": true,
+  "type": "module",
+  "description": "Browser builder for the GEN1PS2 game data (test harness dependencies only; the page loads Pyodide and fflate from a CDN)",
+  "devDependencies": { "pyodide": "0.27.7", "fflate": "0.8.2" }
+}

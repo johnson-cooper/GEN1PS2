@@ -34,20 +34,20 @@ Honest history and measurements are in [`PORT_STATUS.md`](PORT_STATUS.md) and [`
 
 ## Playing it (for players)
 
-You need the release package (the ELF, runtime, engine bytecode and a few mods; **no game data**), your own legally obtained Pokémon Red ROM
-(SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`), Python 3 with Pillow (`pip install pillow`), and a PS2 that can run an ELF from USB or an MMCE card (or PCSX2).
+You need your own legally obtained Pokémon Red ROM (SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`) and a PS2 that can run an ELF from USB or an MMCE card (or PCSX2).
 
-1. Download the release zip and unpack it.
-2. Build your game data and a USB-ready folder from your ROM (a few minutes, mostly audio rendering):
-   ```
-   python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
-   ```
-3. Optional extra mods, downloaded from their authors and patched for the PS2 where needed (see [`docs/MODS.md`](docs/MODS.md)):
-   ```
-   python tools/gen1ps2.py mods list
-   python tools/gen1ps2.py mods install Gen1WildQOL
-   ```
-4. Copy the `MyPokemonRed` folder to a FAT32/exFAT USB drive or MMCE card and run `pokered.elf` from your loader.
+**Easiest: the website.** Open the project's GitHub Pages site (`https://johnson-cooper.github.io/GEN1PS2/`), choose your ROM, and download the finished folder. It all runs in your browser; your ROM is never uploaded and no game data is hosted.
+Unzip it, copy `APPS/GME_gen1ps2` (and `ART`, `credits.txt`) to the root of a FAT32/exFAT USB drive or MMCE card, and start `gen1ps2.ELF` from your app launcher (PS2BM, OPL, wLaunchELF).
+
+**Offline alternative.** Download the release zip and, with Python 3 and Pillow (`pip install pillow`):
+```
+python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+```
+Optional extra mods, downloaded from their authors and patched for the PS2 where needed (see [`docs/MODS.md`](docs/MODS.md)):
+```
+python tools/gen1ps2.py mods list
+python tools/gen1ps2.py mods install Gen1WildQOL
+```
 
 Nothing in the release or in this repository contains game data, and the folder you build contains data from your ROM, so it must not be shared. Details, what is and is not shippable, and the website plan: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 

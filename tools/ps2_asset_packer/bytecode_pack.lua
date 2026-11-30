@@ -22,10 +22,12 @@ end
 
 local IS_WIN = package.config:sub(1, 1) == "\\"   -- Windows or POSIX shell
 local function mkdir(p)
+  if host_mkdir then host_mkdir(p); return end   -- WebAssembly build: native helper, no shell
   if IS_WIN then os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul')
   else os.execute('mkdir -p "' .. p .. '"') end
 end
 local function listFiles(dir)
+  if host_listlua then return host_listlua(dir) end
   local out = {}
   local p = io.popen(IS_WIN and ('dir /s /b "' .. dir:gsub("/", "\\") .. '\\*.lua"')
     or ('find "' .. dir .. '" -name "*.lua"'))
@@ -34,7 +36,7 @@ local function listFiles(dir)
   return out
 end
 
-local cwd = (io.popen(IS_WIN and "cd" or "pwd"):read("l") or ""):gsub("\\", "/")
+local cwd = (host_cwd and host_cwd() or io.popen(IS_WIN and "cd" or "pwd"):read("l") or ""):gsub("\\", "/")
 local count, bytesIn, bytesOut, skipped, failed = 0, 0, 0, 0, 0
 local function pack(abs, modName)
   local f = io.open(abs, "rb"); if not f then return end

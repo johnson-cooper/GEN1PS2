@@ -24,3 +24,9 @@ mods/*
 !mods/ps2-3d-characters/
 dist_release/
 game_data_pack/
+web/node_modules/
+web/dist/
+web/release/
+_site/
+_web_out*/
+!web/img/*.png

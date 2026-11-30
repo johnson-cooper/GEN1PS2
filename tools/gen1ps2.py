@@ -22,6 +22,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 RED_SHA1 = "ea9bcae617fdf159b045185467ae58b2e4a48b9a"
+APP_REL = Path("APPS") / "GME_gen1ps2"   # the app folder inside the release (PS2 launcher layout)
+GAME = ROOT / APP_REL if (ROOT / APP_REL / "runtime").is_dir() else ROOT   # where the game files live
 IS_WIN = os.name == "nt"
 EXE = ".exe" if IS_WIN else ""
 
@@ -130,7 +132,7 @@ def run(cmd, cwd=None, env=None):
 
 
 # ---------------------------------------------------------------- build
-PAYLOAD_SKIP = {"tools", "bake", ".git", "dist", "dist_release", "build", "refs", "docs", "patches", "_work"}
+PAYLOAD_SKIP = {"tools", "bake", ".git", "dist", "dist_release", "build", "refs", "docs", "patches", "_work", "MANIFEST.txt"}
 
 
 def copy_payload(dst):
@@ -151,8 +153,8 @@ def cmd_build(args):
         import PIL  # noqa: F401
     except ImportError:
         die("Pillow is required: pip install pillow")
-    if not (ROOT / "upstream" / "src").is_dir():
-        die("%s has no upstream/src (run this from an unpacked release or the port checkout)" % ROOT)
+    if not (GAME / "upstream" / "src").is_dir():
+        die("%s has no upstream/src (run this from an unpacked release or the port checkout)" % GAME)
     lua = find_lua()
     decoder = find_decoder()
     out = Path(args.out).resolve() if args.out else ROOT
@@ -161,6 +163,8 @@ def cmd_build(args):
             die("--out must be outside the release folder")
         log("[0/5] assembling %s" % out)
         copy_payload(out)
+    out = out / APP_REL if GAME != ROOT else out   # all game files below live in the app folder
+    top = out.parents[1] if GAME != ROOT else out
     up = out / "upstream"
     data, assets = up / "data" / "generated", up / "assets" / "generated"
     work = Path(tempfile.mkdtemp(prefix="gen1ps2_"))
@@ -199,7 +203,7 @@ def cmd_build(args):
         marker.unlink()
     n = sum(1 for _ in out.rglob("*") if _.is_file())
     log("[5/5] done: %s (%d files)" % (out, n))
-    log("Copy the folder (not tools/) to a FAT32/exFAT USB drive or MMCE card and run pokered.elf. Keep it private: it contains data from your ROM.")
+    log("Copy APPS/GME_gen1ps2 (from %s) to a FAT32/exFAT USB drive or MMCE card and run gen1ps2.ELF. Keep it private: it contains data from your ROM." % top)
 
 
 def cmd_verify(args):
@@ -223,7 +227,7 @@ def cmd_mods(args):
         m = MODS.get(name)
         if not m or "repo" not in m:
             die("unknown or bundled mod: %s" % name)
-        dest = Path(args.dir) / name if args.dir else ROOT / "mods" / name
+        dest = Path(args.dir) / name if args.dir else GAME / "mods" / name
         if dest.exists() and not args.force:
             log("%s: already present at %s (use --force to replace)" % (name, dest))
             continue

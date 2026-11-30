@@ -45,6 +45,7 @@ print("render rate", RATE)
 
 local IS_WIN = package.config:sub(1, 1) == "\\"   -- Windows or POSIX shell
 local function mkdir(p)
+  if host_mkdir then host_mkdir(p); return end   -- WebAssembly build: native helper, no shell
   if IS_WIN then os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul')
   else os.execute('mkdir -p "' .. p .. '"') end
 end

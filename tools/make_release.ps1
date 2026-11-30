@@ -1,36 +1,51 @@
 # Builds the SHAREABLE release package from a full dev/USB folder (default dist\POKERED) without touching it.
 # The source folder contains data derived from the user's own ROM (graphics, tables, rendered audio) and a few files that must not be
-# redistributed; this script copies only what may be shipped and writes a manifest. Users add their own game-data pack (see docs/DISTRIBUTION.md).
+# redistributed; this script copies only what may be shipped. Players add their own game data with the website or tools/gen1ps2.py
+# (see docs/DISTRIBUTION.md).
 #
-# Usage: tools/make_release.ps1 [-Dist dist\POKERED] [-Out dist_release\POKERED] [-Mods safe|all|none] [-Zip]
+# Layout written to -Out (a PS2 "APPS" layout for launchers such as PS2BM/OPL):
+#   APPS/GME_gen1ps2/   gen1ps2.ELF, APPINFO.PBT, title.cfg, runtime, bytecode, upstream, mods, saves, audio_pcm (game data goes in the last four)
+#   ART/                cover art (from -Extras)
+#   credits.txt, README.txt, LICENSE.MD, MANIFEST.txt
+#   tools/, patches/, docs/   used by the website and the command-line tool; NOT copied to the player's output
+#
+# Usage: tools/make_release.ps1 [-Dist dist\POKERED] [-Out dist_release\GEN1PS2] [-Extras <folder>] [-Mods safe|all|none] [-NoCover] [-Zip]
+#   -Extras  folder with APPS/GME_gen1ps2/{APPINFO.PBT,title.cfg}, ART/*.png, credits.txt (default: release_extras in the repo, plus the cover from the
+#            user's Downloads\pokeredps2 if present)
 #   -Mods safe  (default) ps2-3d-world, ps2-3d-characters and mods that contain only original code (no game artwork)
 #   -Mods all   every mod found in the source folder (YOU are then responsible for the artwork and licences inside them)
 param(
   [string]$Dist = "dist\POKERED",
-  [string]$Out = "dist_release\POKERED",
+  [string]$Out = "dist_release\GEN1PS2",
+  [string]$Extras = "release_extras",
+  [string]$CoverDir = (Join-Path $env:USERPROFILE "Downloads\pokeredps2"),
   [ValidateSet("safe","all","none")][string]$Mods = "safe",
+  [switch]$NoCover,
   [switch]$Zip
 )
 $ErrorActionPreference = "Stop"
 $root = Split-Path $PSScriptRoot -Parent
+$AppName = "GME_gen1ps2"; $ElfName = "gen1ps2.ELF"
 function Resolve-Rooted($p) { if ([IO.Path]::IsPathRooted($p)) { $p } else { Join-Path $root $p } }
-$Dist = Resolve-Rooted $Dist; $Out = Resolve-Rooted $Out
+$Dist = Resolve-Rooted $Dist; $Out = Resolve-Rooted $Out; $Extras = Resolve-Rooted $Extras
 if (-not (Test-Path "$Dist\pokered.elf")) { throw "no pokered.elf in $Dist" }
 if ($Out.TrimEnd('\') -ieq $Dist.TrimEnd('\') -or $Out.StartsWith($Dist.TrimEnd('\') + '\', [StringComparison]::OrdinalIgnoreCase)) { throw "-Out must not be the source folder or inside it" }
+if ((Get-Location).Path.StartsWith($Out, [StringComparison]::OrdinalIgnoreCase)) { throw "run this from outside $Out (the folder is deleted first)" }
 for ($i = 0; $i -lt 5 -and (Test-Path $Out); $i++) { try { Remove-Item $Out -Recurse -Force -ErrorAction Stop } catch { Start-Sleep 2 } }
 if (Test-Path $Out) { throw "cannot clear $Out" }
-New-Item -ItemType Directory $Out | Out-Null
+$G = Join-Path $Out "APPS\$AppName"
+New-Item -ItemType Directory $G -Force | Out-Null
 
 function Copy-Tree($rel, [string[]]$xd = @(), [string[]]$xf = @()) {
   $src = Join-Path $Dist $rel; if (-not (Test-Path $src)) { return }
-  $a = @($src, (Join-Path $Out $rel), "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP")
+  $a = @($src, (Join-Path $G $rel), "/E", "/NFL", "/NDL", "/NJH", "/NJS", "/NP")
   if ($xd) { $a += "/XD"; $a += $xd }
   if ($xf) { $a += "/XF"; $a += $xf }
   robocopy @a | Out-Null
 }
 
 # --- always shipped: our native code, runtime, engine bytecode, patched engine source ---
-Copy-Item "$Dist\pokered.elf" $Out
+Copy-Item "$Dist\pokered.elf" "$G\$ElfName"
 Copy-Tree "runtime" @("card_dev") @("*.flag", "dev_*", "voxel_demo.lua")
 # engine bytecode, minus the tables generated from the ROM (bytecode\data\generated)
 Copy-Tree "bytecode" @((Join-Path $Dist "bytecode\data\generated"))
@@ -40,7 +55,7 @@ $launcherSrc = @("LauncherView.lua","LauncherSettings.lua","LauncherSplash.lua",
 Copy-Tree "upstream" @(
   (Join-Path $Dist "upstream\assets\generated"), (Join-Path $Dist "upstream\data\generated"),
   (Join-Path $Dist "upstream\assets\launcher"), (Join-Path $Dist "upstream\assets\labels")) $launcherSrc
-New-Item -ItemType Directory (Join-Path $Out "saves") -Force | Out-Null
+New-Item -ItemType Directory (Join-Path $G "saves") -Force | Out-Null
 
 # --- mods ---
 if ($Mods -ne "none" -and (Test-Path "$Dist\mods")) {
@@ -49,20 +64,32 @@ if ($Mods -ne "none" -and (Test-Path "$Dist\mods")) {
   $codeOnly = @("gen1recomp-damage-numbers", "gen1recomp-shiny-pokemon")
   $keep = if ($Mods -eq "all") { Get-ChildItem "$Dist\mods" -Directory | ForEach-Object Name } else { $own + $codeOnly }
   foreach ($m in $keep) { Copy-Tree "mods\$m" @(".git", ".github") @(".gitignore", ".gitmodules") }
-  if (Test-Path "$Dist\mods\README.md") { Copy-Item "$Dist\mods\README.md" "$Out\mods\" -ErrorAction SilentlyContinue }
+  if (Test-Path "$Dist\mods\README.md") { Copy-Item "$Dist\mods\README.md" "$G\mods\" -ErrorAction SilentlyContinue }
 }
 
 # --- placeholders where the user's own game data goes ---
 foreach ($d in "audio_pcm", "upstream\assets\generated", "upstream\data\generated", "bytecode\data\generated") {
-  New-Item -ItemType Directory (Join-Path $Out $d) -Force | Out-Null
+  New-Item -ItemType Directory (Join-Path $G $d) -Force | Out-Null
 }
 # the low-HP alarm is a plain synthesised square tone (no game data); the runtime needs it and the audio renderer does not produce it
-if (Test-Path "$Dist\audio_pcm\alarm.pcm") { Copy-Item "$Dist\audio_pcm\alarm.pcm" "$Out\audio_pcm\" }
-Set-Content "$Out\audio_pcm\PUT_YOUR_GAME_DATA_HERE.txt" "This folder is filled by the game-data pack built from YOUR OWN Pokemon Red ROM. See README.txt." -Encoding ascii
+if (Test-Path "$Dist\audio_pcm\alarm.pcm") { Copy-Item "$Dist\audio_pcm\alarm.pcm" "$G\audio_pcm\" }
+Set-Content "$G\audio_pcm\PUT_YOUR_GAME_DATA_HERE.txt" "This folder is filled from YOUR OWN Pokemon Red ROM by the website or tools/gen1ps2.py. See README.txt." -Encoding ascii
+
+# --- launcher files, cover art and credits supplied by the maintainer ---
+$cov = $null
+if (Test-Path $Extras) { robocopy $Extras $Out /E /NFL /NDL /NJH /NJS /NP /XF "*.png" | Out-Null }
+foreach ($d in @($Extras, $CoverDir)) {
+  if (-not $NoCover -and (Test-Path "$d\ART")) { New-Item -ItemType Directory "$Out\ART" -Force | Out-Null; Copy-Item "$d\ART\*" "$Out\ART" -Force; $cov = $d }
+}
+foreach ($f in "APPS\$AppName\APPINFO.PBT", "APPS\$AppName\title.cfg", "credits.txt") {
+  if (-not (Test-Path "$Out\$f") -and (Test-Path "$CoverDir\$f")) { New-Item -ItemType Directory (Split-Path "$Out\$f") -Force | Out-Null; Copy-Item "$CoverDir\$f" "$Out\$f" }
+}
+if (-not (Test-Path "$G\APPINFO.PBT")) { Write-Warning "APPINFO.PBT not found in -Extras; launchers that need it will not list the app" }
 
 Copy-Item (Join-Path $root "LICENSE.MD") $Out -ErrorAction SilentlyContinue
 if (-not (Test-Path "$Out\LICENSE.MD") -and (Test-Path "$root\upstream\LICENSE.MD")) { Copy-Item "$root\upstream\LICENSE.MD" $Out }
-# --- the command-line tool and everything it needs to build the player's game data (all GPL/MIT, no game data) ---
+
+# --- the website's and command-line tool's toolkit (all GPL/MIT, no game data) ---
 $T = Join-Path $Out "tools"
 foreach ($d in "host", "ps2_asset_packer", "rom", "bin", "vendor_lua") { New-Item -ItemType Directory (Join-Path $T $d) -Force | Out-Null }
 Copy-Item "$root/tools/gen1ps2.py" $T
@@ -85,21 +112,20 @@ Port source, build instructions and patches: https://github.com/johnson-cooper/G
 THIS PACKAGE CONTAINS NO GAME DATA. You need your own legally obtained Pokemon Red ROM
 (USA/Europe, SGB Enhanced, SHA-1 ea9bcae617fdf159b045185467ae58b2e4a48b9a).
 
-1. Install Python 3 and Pillow:   pip install pillow
-2. Build the game data and a USB-ready folder from your ROM (a few minutes, mostly audio):
+Easiest: open the website (https://johnson-cooper.github.io/GEN1PS2/), pick your ROM, and download the finished folder. Nothing is uploaded; it all runs in your browser.
 
-     python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+Or with Python 3 + Pillow (pip install pillow), from this folder:
 
-   (leave out --out to write the data into this folder instead)
-3. Optional mods (downloaded from their authors, see docs/MODS.md):
+  python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+  python tools/gen1ps2.py mods list          (optional mods, see docs/MODS.md)
 
-     python tools/gen1ps2.py mods list
-     python tools/gen1ps2.py mods install Gen1WildQOL
+Either way you end up with:
 
-   Run it before step 2 to include them, or copy the mod folders into MyPokemonRed/mods afterwards.
-4. Copy the MyPokemonRed folder (not tools/) to a FAT32/exFAT USB drive or MMCE card and run pokered.elf from your loader
-   (wLaunchELF, OPL's ELF launcher, etc.). Saves go to the memory card (mc0:/POKERED) or the 'saves' folder next to the ELF.
+  APPS/GME_gen1ps2/   the game (gen1ps2.ELF plus its data) - copy to your USB drive / MMCE card as APPS/GME_gen1ps2
+  ART/                cover art for launchers (optional)
+  credits.txt
 
+Launch gen1ps2.ELF from your loader or app launcher (PS2BM/OPL/wLaunchELF). Saves go to the memory card (mc0:/POKERED) or the 'saves' folder inside the app folder.
 The folder you build contains data made from your ROM: keep it private and do not share it.
 
 Not affiliated with or endorsed by Nintendo, Game Freak, The Pokemon Company or Creatures Inc.
@@ -114,8 +140,15 @@ $lines = Get-ChildItem $Out -Recurse -File | Sort-Object FullName | ForEach-Obje
 Set-Content "$Out\MANIFEST.txt" $lines -Encoding ascii
 $bytes = (Get-ChildItem $Out -Recurse -File | Measure-Object Length -Sum).Sum
 "{0} -> {1:N1} MB, {2} files" -f $Out, ($bytes / 1MB), $lines.Count
+if ($cov) { "cover art copied from $cov (it contains the cover art: make sure you have the rights to publish it; -NoCover leaves it out)" }
 if ($Zip) {
   $z = "$Out.zip"; if (Test-Path $z) { Remove-Item $z }
-  Compress-Archive -Path "$Out\*" -DestinationPath $z -CompressionLevel Optimal
+  Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem   #Compress-Archive in Windows PowerShell 5.1 writes backslash entry names
+  $fs = [IO.File]::Create($z); $za = New-Object IO.Compression.ZipArchive($fs, [IO.Compression.ZipArchiveMode]::Create)
+  foreach ($f in Get-ChildItem $Out -Recurse -File) {
+    $name = $f.FullName.Substring($Out.Length + 1).Replace([string][char]92, "/")   # entry names must use forward slashes
+    [IO.Compression.ZipFileExtensions]::CreateEntryFromFile($za, $f.FullName, $name, [IO.Compression.CompressionLevel]::Optimal) | Out-Null
+  }
+  $za.Dispose(); $fs.Dispose()
   "zip: {0} ({1:N1} MB)" -f $z, ((Get-Item $z).Length / 1MB)
 }
