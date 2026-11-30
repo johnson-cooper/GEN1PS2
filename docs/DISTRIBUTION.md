@@ -22,9 +22,9 @@ Measured on the current build: 55 MB, no ROM-derived file, no Launcher file. Emp
 
 Put the zip on a GitHub Release together with the source offer: the corresponding source is this repository plus upstream at the pinned commit (README, step 1). Include a short checksum list in the release notes.
 
-## The game-data pack (made by each player)
+## The game data (made by each player)
 
-The pack is exactly the "derived from the player's ROM" row. Its layout mirrors the release folder, so it is installed by copying folders over it:
+The game data is exactly the "derived from the player's ROM" row. Its layout mirrors the release folder:
 
 ```
 <pack>/upstream/assets/generated/   graphics (PNG) + audio/programs.bin
@@ -37,14 +37,19 @@ The pack is exactly the "derived from the player's ROM" row. Its layout mirrors 
 
 A built-in extractor would run the upstream Lua ROM extractor, the Python image decoder (Pillow) and the audio renderer on the console. The tables take about a second on a desktop, but the image step depends on Python/Pillow, and the audio render (about 87 MB of PCM) is several times slower on the EE and would need most of the 32 MB of RAM. It is possible in principle, but it would be a large, risky change to the part that already runs well on hardware. Building the pack on the player's PC keeps the ELF unchanged.
 
-### Desktop tool (works today)
+### Command-line tool (works today)
 
-```powershell
-tools\make_game_data.ps1 -Rom "C:\path\Pokemon Red.gb" -Out game_data_pack
+The release carries `tools/gen1ps2.py` with everything it needs (the upstream ROM decoder, the Lua extractors and a prebuilt host Lua; sources for building one elsewhere):
+
+```
+python tools/gen1ps2.py verify "Pokemon Red.gb"
+python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+python tools/gen1ps2.py mods list
 ```
 
-It checks the ROM's SHA-1 (`ea9bcae617fdf159b045185467ae58b2e4a48b9a`), runs the upstream Python and Lua extractors, precompiles the tables with the PS2-format Lua, renders the audio, and leaves the four folders above in `-Out`.
-Then copy those folders over the unpacked release folder and copy the result to the USB drive.
+`build` checks the ROM's SHA-1, copies the release payload to `--out` (without `tools/`), runs the upstream Python and Lua extractors, precompiles the tables with the PS2-format Lua,
+renders the audio, and leaves a folder you can put on the USB drive as is. Tested on Windows (the Lua helper scripts also have POSIX code paths for macOS/Linux, which are untested; building the host Lua there needs a C compiler).
+The same tool installs the recommended mods that cannot be shipped (`docs/MODS.md`).
 
 ### Website (GitHub Pages + WebAssembly): feasible, not built yet
 
@@ -68,4 +73,4 @@ Browsers cannot fetch GitHub Release assets cross-origin, so the page should ser
 2. Decide which mods ship (see above).
 3. Keep the README credit line, `LICENSE.MD`, and a link to the source.
 4. State plainly in the release notes that no ROM or game data is included and that players must supply their own legally obtained copy.
-5. Test the release by building a pack from your own ROM, merging, and booting it (PCSX2 and hardware).
+5. Test the release by unpacking it fresh, running `gen1ps2.py build` with your own ROM, and booting the result (PCSX2 and hardware).

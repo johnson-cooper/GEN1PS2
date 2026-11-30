@@ -62,21 +62,45 @@ Set-Content "$Out\audio_pcm\PUT_YOUR_GAME_DATA_HERE.txt" "This folder is filled 
 
 Copy-Item (Join-Path $root "LICENSE.MD") $Out -ErrorAction SilentlyContinue
 if (-not (Test-Path "$Out\LICENSE.MD") -and (Test-Path "$root\upstream\LICENSE.MD")) { Copy-Item "$root\upstream\LICENSE.MD" $Out }
+# --- the command-line tool and everything it needs to build the player's game data (all GPL/MIT, no game data) ---
+$T = Join-Path $Out "tools"
+foreach ($d in "host", "ps2_asset_packer", "rom", "bin", "vendor_lua") { New-Item -ItemType Directory (Join-Path $T $d) -Force | Out-Null }
+Copy-Item "$root/tools/gen1ps2.py" $T
+Copy-Item "$root/tools/host/extract_lua.lua", "$root/tools/host/lua.c" "$T/host"
+Copy-Item "$root/tools/ps2_asset_packer/bytecode_pack.lua", "$root/tools/ps2_asset_packer/render_audio.lua" "$T/ps2_asset_packer"
+Copy-Item "$root/vendor/lua/*" "$T/vendor_lua" -Recurse
+$ut = Join-Path $root "upstream/tools"
+Copy-Item "$ut/build_rom_data.py", "$ut/rom_data.py", "$ut/rom_manifest.json" "$T/rom"
+robocopy "$ut/extract" "$T/rom/extract" /E /XD __pycache__ /NFL /NDL /NJH /NJS /NP | Out-Null
+if (Test-Path "$root/build/host/lua54f.exe") { Copy-Item "$root/build/host/lua54f.exe" "$T/bin" }   # our own Lua build (MIT), 64-bit int / 32-bit float
+New-Item -ItemType Directory (Join-Path $Out "patches") -Force | Out-Null
+Copy-Item "$root/patches/Gen1WildQOL-ps2.patch" "$Out/patches"
+if (Test-Path "$root/docs/MODS.md") { New-Item -ItemType Directory (Join-Path $Out "docs") -Force | Out-Null; Copy-Item "$root/docs/MODS.md" "$Out/docs" }
+
 $readme = @"
 POKEMON RED for PlayStation 2 (unofficial port)
 Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC (https://github.com/bryanthaboi/gen1recomp)
 Port source, build instructions and patches: https://github.com/johnson-cooper/GEN1PS2
 
-THIS PACKAGE CONTAINS NO GAME DATA. You need a game-data pack made from your own legally obtained Pokemon Red ROM
-(SHA-1 ea9bcae617fdf159b045185467ae58b2e4a48b9a). Build it with the page or the tool described in the repository README,
-then copy its folders over this one so that you have:
+THIS PACKAGE CONTAINS NO GAME DATA. You need your own legally obtained Pokemon Red ROM
+(USA/Europe, SGB Enhanced, SHA-1 ea9bcae617fdf159b045185467ae58b2e4a48b9a).
 
-  pokered.elf
-  runtime\  mods\  bytecode\  upstream\  saves\  audio_pcm\
-  (the pack fills audio_pcm\, upstream\assets\generated\, upstream\data\generated\ and bytecode\data\generated\)
+1. Install Python 3 and Pillow:   pip install pillow
+2. Build the game data and a USB-ready folder from your ROM (a few minutes, mostly audio):
 
-Copy the whole folder to a FAT32/exFAT USB drive or MMCE card and run pokered.elf from your loader (wLaunchELF, OPL's ELF launcher, etc.).
-Saves go to the memory card (mc0:/POKERED) or the 'saves' folder next to the ELF.
+     python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+
+   (leave out --out to write the data into this folder instead)
+3. Optional mods (downloaded from their authors, see docs/MODS.md):
+
+     python tools/gen1ps2.py mods list
+     python tools/gen1ps2.py mods install Gen1WildQOL
+
+   Run it before step 2 to include them, or copy the mod folders into MyPokemonRed/mods afterwards.
+4. Copy the MyPokemonRed folder (not tools/) to a FAT32/exFAT USB drive or MMCE card and run pokered.elf from your loader
+   (wLaunchELF, OPL's ELF launcher, etc.). Saves go to the memory card (mc0:/POKERED) or the 'saves' folder next to the ELF.
+
+The folder you build contains data made from your ROM: keep it private and do not share it.
 
 Not affiliated with or endorsed by Nintendo, Game Freak, The Pokemon Company or Creatures Inc.
 Licence: GPLv3 with additional terms (LICENSE.MD). Corresponding source: see the repository above and its pinned upstream commit.

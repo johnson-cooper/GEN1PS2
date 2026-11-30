@@ -7,9 +7,14 @@ package.path = "./?.lua;./?/init.lua;" .. package.path
 dofile("../runtime/compat51.lua").install()
 love = require("tests.love_stub")
 
+local IS_WIN = package.config:sub(1, 1) == "\\"   -- Windows or POSIX shell
+local function mkdir(p)
+  if IS_WIN then os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul')
+  else os.execute('mkdir -p "' .. p .. '"') end
+end
 local function mkdirs(path)
   local dir = path:match("^(.*)/[^/]*$")
-  if dir then os.execute('mkdir "' .. dir:gsub("/", "\\") .. '" 2>nul') end
+  if dir then mkdir(dir) end
 end
 local written = 0
 package.loaded["src.import.CacheFs"] = {

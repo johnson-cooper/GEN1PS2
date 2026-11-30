@@ -43,7 +43,11 @@ local ChipSynth = require("src.core.ChipSynth")
 local RATE = ChipSynth.SAMPLE_RATE
 print("render rate", RATE)
 
-local function mkdir(p) os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul') end
+local IS_WIN = package.config:sub(1, 1) == "\\"   -- Windows or POSIX shell
+local function mkdir(p)
+  if IS_WIN then os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul')
+  else os.execute('mkdir -p "' .. p .. '"') end
+end
 mkdir(outDir); mkdir(outDir .. "/music"); mkdir(outDir .. "/sfx"); mkdir(outDir .. "/cry")
 
 local function writePcm(path, samples, n)

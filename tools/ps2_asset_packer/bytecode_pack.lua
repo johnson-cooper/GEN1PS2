@@ -20,16 +20,21 @@ local function excluded(path)
   return false
 end
 
-local function mkdir(p) os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul') end
+local IS_WIN = package.config:sub(1, 1) == "\\"   -- Windows or POSIX shell
+local function mkdir(p)
+  if IS_WIN then os.execute('mkdir "' .. p:gsub("/", "\\") .. '" 2>nul')
+  else os.execute('mkdir -p "' .. p .. '"') end
+end
 local function listFiles(dir)
   local out = {}
-  local p = io.popen('dir /s /b "' .. dir:gsub("/", "\\") .. '\\*.lua"')
+  local p = io.popen(IS_WIN and ('dir /s /b "' .. dir:gsub("/", "\\") .. '\\*.lua"')
+    or ('find "' .. dir .. '" -name "*.lua"'))
   for line in p:lines() do out[#out + 1] = line:gsub("\\", "/") end
   p:close()
   return out
 end
 
-local cwd = (io.popen("cd"):read("l") or ""):gsub("\\", "/")
+local cwd = (io.popen(IS_WIN and "cd" or "pwd"):read("l") or ""):gsub("\\", "/")
 local count, bytesIn, bytesOut, skipped, failed = 0, 0, 0, 0, 0
 local function pack(abs, modName)
   local f = io.open(abs, "rb"); if not f then return end

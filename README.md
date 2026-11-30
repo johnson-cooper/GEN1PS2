@@ -34,15 +34,22 @@ Honest history and measurements are in [`PORT_STATUS.md`](PORT_STATUS.md) and [`
 
 ## Playing it (for players)
 
-You need three things, and only the first can be downloaded: the release package (the ELF, runtime, engine bytecode and mods; no game data), a game-data pack built **from your own Pokémon Red ROM**,
-and a PS2 with a way to run an ELF from USB or an MMCE card (or PCSX2).
+You need the release package (the ELF, runtime, engine bytecode and a few mods; **no game data**), your own legally obtained Pokémon Red ROM
+(SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`), Python 3 with Pillow (`pip install pillow`), and a PS2 that can run an ELF from USB or an MMCE card (or PCSX2).
 
-1. Get the release package (zip) and unpack it.
-2. Build your game-data pack from your ROM (SHA-1 `ea9bcae617fdf159b045185467ae58b2e4a48b9a`) with `tools/make_game_data.ps1 -Rom "Pokemon Red.gb"` (Windows, needs Python + Pillow and MSYS2 gcc;
-   it takes a few minutes, mostly audio rendering). A browser-based builder is planned but not built yet.
-3. Copy the pack's folders (`upstream`, `bytecode`, `audio_pcm`) over the unpacked release, copy the result to a FAT32/exFAT USB drive or MMCE card, and launch `pokered.elf`.
+1. Download the release zip and unpack it.
+2. Build your game data and a USB-ready folder from your ROM (a few minutes, mostly audio rendering):
+   ```
+   python tools/gen1ps2.py build --rom "Pokemon Red.gb" --out MyPokemonRed
+   ```
+3. Optional extra mods, downloaded from their authors and patched for the PS2 where needed (see [`docs/MODS.md`](docs/MODS.md)):
+   ```
+   python tools/gen1ps2.py mods list
+   python tools/gen1ps2.py mods install Gen1WildQOL
+   ```
+4. Copy the `MyPokemonRed` folder to a FAT32/exFAT USB drive or MMCE card and run `pokered.elf` from your loader.
 
-Nothing in the release or in this repository contains game data, and the pack you build must not be shared. Details, what is and is not shippable, and the website plan: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
+Nothing in the release or in this repository contains game data, and the folder you build contains data from your ROM, so it must not be shared. Details, what is and is not shippable, and the website plan: [`docs/DISTRIBUTION.md`](docs/DISTRIBUTION.md).
 
 ## How it fits together
 
@@ -168,6 +175,7 @@ git -C mods\Gen1WildQOL apply --ignore-whitespace ..\..\patches\Gen1WildQOL-ps2.
 ```
 
 I also modified the Nuzlocke mod (menu repeat); its repository states no licence, so that change is not distributed here.
+The recommended mods that cannot be shipped (links, licences, patches, an optional Nuzlocke edit) are listed in [`docs/MODS.md`](docs/MODS.md); `python tools/gen1ps2.py mods install NAME` downloads and patches them.
 
 ### 8. Optional: pre-bake per-map elevation
 
