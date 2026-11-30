@@ -147,8 +147,15 @@ Recreate the junctions if you ever clean `build\`. `ps2.log` output and Lua erro
 ### 7. Enable the 3D World (optional)
 
 The mods in `mods/ps2-3d-world` and `mods/ps2-3d-characters` are picked up from `mods/`. Turn tilt on in OPTIONS (35° is the default for new saves).
-Third-party gen1recomp mods are not included; install any you want into `mods/` yourself. For Gen1WildQOL I needed one small compatibility fix:
-`patches/Gen1WildQOL-facade.patch` (MIT, same licence as that mod; apply with `git apply` inside the mod folder).
+Third-party gen1recomp mods are not included; install any you want into `mods/` yourself. Gen1WildQOL (by wild1walker, MIT licensed) needed PS2-specific changes
+(per-frame option-read cache, a hoisted `require`, and a keyed-proxy rewrite in its facade), which are shipped as
+`patches/Gen1WildQOL-ps2.patch` under that mod's MIT licence (copyright notice: "Copyright (c) 2026 wild1walker"). Apply it from inside your copy of the mod folder:
+
+```powershell
+git -C mods\Gen1WildQOL apply --ignore-whitespace ..\..\patches\Gen1WildQOL-ps2.patch
+```
+
+I also modified the Nuzlocke mod (menu repeat); its repository states no licence, so that change is not distributed here.
 
 ### 8. Optional: pre-bake per-map elevation
 

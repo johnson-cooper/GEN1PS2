@@ -1,3 +1,22 @@
+--- a/modules/QualityOfLife/bundle_npc_walk.lua
++++ b/modules/QualityOfLife/bundle_npc_walk.lua
+@@ -90,9 +90,14 @@
+ -- UpdateNPCSprite branches to NotYetMoving while BIT_FONT_LOADED is set
+ -- (engine/overworld/movement.asm:139) -- the same test src/world/NPC.lua
+ -- makes, and the reason an NPC freezes mid-stride while somebody talks.
++local GameModule -- PS2 port (perf): resolved once; this runs for every NPC every frame and a require goes through the mod sandbox shim
+ local function textBoxUp()
+-  local ok, Game = pcall(require, "src.core.Game")
+-  if not ok or type(Game) ~= "table" then return false end
++  if GameModule == nil then
++    local ok, Game = pcall(require, "src.core.Game")
++    GameModule = (ok and type(Game) == "table") and Game or false
++  end
++  local Game = GameModule
++  if not Game then return false end
+   local stack = Game.stack
+   local top = stack and stack.top and stack:top()
+   return top ~= nil and not top.isOverworld
 --- a/runtime/facade.lua
 +++ b/runtime/facade.lua
 @@ -93,8 +93,14 @@
@@ -66,3 +85,37 @@
        end,
      })
    end
+--- a/runtime/optionset.lua
++++ b/runtime/optionset.lua
+@@ -247,6 +247,31 @@
+     return value
+   end
+ 
++  -- PS2 port (perf): features call `read` several times per NPC per frame (an NPC WALK check alone costs a pcall, a closure and a save walk),
++  -- and the answer cannot change inside a frame except through `write`. Remember answers for the current frame (`love.__ps2_frame` is the
++  -- port's frame counter, set by runtime/bootstrap.lua; when it is absent, as in the desktop tests, nothing is remembered) and drop them on any write.
++  local readUncached = self.read
++  local memo, memoFrame, memoWrites = {}, -1, -1
++  local NIL = {}
++  function self.read(mod, key)
++    local lv = love
++    local frame = lv and lv.__ps2_frame
++    if not frame then return readUncached(mod, key) end
++    if frame ~= memoFrame or writes ~= memoWrites then
++      memo, memoFrame, memoWrites = {}, frame, writes
++    end
++    local byMod = memo[mod]
++    if not byMod then byMod = {}; memo[mod] = byMod end
++    local hit = byMod[key]
++    if hit ~= nil then
++      if hit == NIL then return nil end
++      return hit
++    end
++    local value = readUncached(mod, key)
++    if value == nil then byMod[key] = NIL else byMod[key] = value end
++    return value
++  end
++
+   -- Write one row and persist it.  Both stores are updated: the save, which is
+   -- what every read above sees first, and the engine's own view, so a value
+   -- survives into the next launch even if the save is written by some path
