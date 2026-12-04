@@ -1,0 +1,26 @@
+=Vermilion City
+The port city. The S.S. Anne is tied up at the dock, and the gym is walled off by a small tree.
+
+@map VERMILION_CITY
+
+# What is here
+- Pokémon Fan Club: listen to the chairman's story to receive a Bike Voucher.
+- A fishing enthusiast's house gives you the Old Rod.
+- Trade house: swap a Spearow for Farfetch'd.
+- Dock: show the S.S. Ticket to board the ship.
+
+@obj oldrod
+@shop VERMILION_MART
+@gift Old Rod|Vermilion City house|Ask the fishing fan.
+@gift Bike Voucher|Pokémon Fan Club|Hear the chairman out; use it at Cerulean's Bike Shop.
+@mon FARFETCHD|-|Trade a Spearow in the Vermilion trade house
+@mon MAGIKARP|5|Old Rod, any water
+
+* Trade the Bike Voucher soon. The Bicycle makes every later trip much quicker.
+
+# Order
++ Board the ship and get Cut from the captain, then cut the tree beside the gym.
+
+@wild
+
+@see ss_anne,vermilion_gym,route11_diglett

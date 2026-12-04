@@ -1,0 +1,19 @@
+=Routes 19, 20 and 21
+The sea routes to Cinnabar Island. You need Surf.
+
+@map ROUTE_20
+
+# Two ways
+- From Fuchsia: surf south on Route 19 and west on Route 20, passing through the Seafoam Islands.
+- From Pallet Town: surf straight south on Route 21. This is shorter and skips the caves.
+
+# On the water
+- Swimmers and beauties use Water Pokémon. Bring Electric or Grass attacks.
+@if TENTACOOL ROUTE_19,ROUTE_20,ROUTE_21
+- Tentacool is very common while surfing.
+@if TANGELA ROUTE_21
+- Route 21 has a patch of grass where Tangela lives.
+
+@wild
+
+@see seafoam,cinnabar

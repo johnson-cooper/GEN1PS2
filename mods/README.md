@@ -7,3 +7,6 @@ Third-party mods are not distributed with this project.
 
 Minimap is parked in `../mods_disabled/` for now (the loader only reads `mods/`); move `gen1recomp-minimap` back here to enable it.
 3D World (PS2) is this project's own mod, like 3D Characters (see docs/PS2_VOXEL_PLAN.md).
+
+`ps2-strategy-guide` is this project's own mod too: an offline, read-only walkthrough opened from START > GUIDE or with L2+R2
+(see `ps2-strategy-guide/README.md`).

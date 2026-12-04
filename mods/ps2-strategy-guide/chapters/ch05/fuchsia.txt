@@ -1,0 +1,25 @@
+=Fuchsia City
+Home of the Safari Zone, a Pokémon zoo and Koga's gym.
+
+@map FUCHSIA_CITY
+
+# Places
+- The Safari Zone entrance is at the north end of town.
+- The warden cannot speak clearly without their Gold Teeth.
+- A fisher gives away the Good Rod.
+- Bill's grandfather likes to see unusual Pokémon.
+
+@shop FUCHSIA_MART
+@gift Good Rod|Fuchsia fishing house|Ask the angler.
+@gift HM04 Strength|Warden's house|Return the Gold Teeth from the Safari Zone.
+
+@obj strength
+
+# Order
++ Visit the Safari Zone for HM03 Surf and the Gold Teeth, and challenge Koga.
+
+You can fight Koga first; the order is up to you. The Soul Badge is needed to use Surf outside battle.
+
+@wild
+
+@see safari,fuchsia_gym

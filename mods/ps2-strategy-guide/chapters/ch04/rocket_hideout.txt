@@ -1,0 +1,27 @@
+=Rocket Hideout
+Four basement floors under the Game Corner, with arrow tiles that fling you across the room.
+
+@obj hideout
+
+@map ROCKET_HIDEOUT_B1F
+
+# Route
+- Work down the floors. On B2F and B3F each arrow tile throws you to a fixed spot, so try different starting tiles.
+- On B4F one grunt drops the Lift Key after being beaten. Pick it up.
+- The Lift Key runs the elevator that leads to Giovanni's part of B4F.
+- Giovanni stands between you and the Silph Scope.
+
+# Boss
+@leader OPP_GIOVANNI#1 Giovanni
+
+! Water and Grass moves beat Onix and Rhyhorn. Kangaskhan is the real threat: use your strongest hits.
+
+# Spoils
+Take the Silph Scope. The hideout also holds TM07 Horn Drill, TM10 Double-Edge, TM02 Razor Wind, a Moon Stone, a Nugget and vitamins.
+
+@gift Lift Key|Hideout B4F|Dropped by a Rocket grunt.
+@gift Silph Scope|Hideout B4F|Reveals the ghosts in Pokémon Tower.
+
+@wild
+
+@see pokemon_tower,game_corner

@@ -1,0 +1,16 @@
+=Route 4
+The exit from Mt. Moon, running east into Cerulean City. Ledges make it a one-way trip going down.
+
+@map ROUTE_4
+
+# Things to grab
+- TM04 Whirlwind lies near the eastern ledges.
+- A Great Ball is hidden on the route.
+@if EKANS ROUTE_4
+- Ekans lives in the grass here. In the original games it is exclusive to Red.
+
+@wild
+
+? Once you hop down the ledges you cannot climb back toward Mt. Moon on this side without walking through the cave again.
+
+@see mt_moon,cerulean

@@ -1,0 +1,26 @@
+=Safari Zone
+A wildlife park where you cannot battle. You pay 500 and receive 30 Safari Balls and a limited number of steps.
+
+# How it works
+- Choose BALL, BAIT, ROCK or RUN each turn.
+- A rock makes the catch easier but the target more likely to flee. Bait does the reverse.
+- When your steps or balls run out you are returned to the gate.
+
+@map SAFARI_ZONE_CENTER
+
+# Must do
++ Walk to the Secret House in the West area. Reaching it wins HM03 Surf.
++ Pick up the Gold Teeth, also in the West area, for the warden.
+
+@obj surf
+@obj strength
+@gift HM03 Surf|Safari Zone Secret House|Needs the Soul Badge to use outside battle.
+@gift Gold Teeth|Safari Zone West|Return them to the warden.
+
+! Plan the route: Center, East, North, then West. Do not waste steps wandering in grass on the first visit.
+
+@wild
+
+? Rare Safari Pokémon flee often. Throwing a ball at once is usually the best choice.
+
+@see fuchsia,rare_pokedex

@@ -1,0 +1,20 @@
+=Routes 9 and 10
+Cut the tree on Cerulean's east side to reach these rocky routes, which lead to Rock Tunnel and Lavender Town.
+
+@map ROUTE_9
+
+# Route 9
+- A row of trainers on a winding path. TM30 Teleport lies on the route.
+
+@wild ROUTE_9
+
+# Route 10
+- A Pokémon Center stands beside the tunnel entrance. Use it.
+- The water on this side leads to the Power Plant once you can Surf.
+- Check the Items tab for the hidden potion and ether.
+
+@wild ROUTE_10
+
+! Heal and stock up. The tunnel is long and its trainers give you no break.
+
+@see rock_tunnel,power_plant

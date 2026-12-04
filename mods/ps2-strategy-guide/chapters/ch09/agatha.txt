@@ -1,0 +1,16 @@
+=Elite Four: Agatha
+The third master uses Ghost and Poison Pokémon that love status tricks.
+
+@leader OPP_AGATHA#1 Agatha
+
+# How to win
+- Psychic moves are very effective, since every member is part Poison.
+- Ground moves work as well, even on the Gengar.
+- Normal and Fighting moves cannot touch the Ghost types.
+- Expect sleep, confusion and paralysis. Bring Full Heals and Awakenings.
+
+? Switch a sleeping or confused Pokémon out rather than hoping it recovers.
+
+@wild
+
+@see lance

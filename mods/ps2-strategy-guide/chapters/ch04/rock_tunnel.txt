@@ -1,0 +1,22 @@
+=Rock Tunnel
+A pitch black cave on two levels. You can walk it in the dark, but Flash makes it far easier.
+
+@obj flash
+
+? Without Flash you can barely see. Flash works outside battle once you hold the Boulder Badge.
+
+@map ROCK_TUNNEL_1F
+
+# Getting through
+- Enter from Route 10. Ladders take you down and up several times before the southern exit.
+- Use the Map tab: it draws the floor even when the game screen is dark.
+- Hikers and Pokémaniacs favour Rock and Ground types. Water and Grass attacks save a lot of trouble.
+
+@wild
+
+@if MACHOP ROCK_TUNNEL_1F,ROCK_TUNNEL_B1F
+! Machop grows into a powerful Fighting type.
+
+! Bring several Potions and an Escape Rope. If your team is battered, leave and heal; beaten trainers stay beaten.
+
+@see route9_10,lavender

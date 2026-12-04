@@ -32,6 +32,7 @@ EXE = ".exe" if IS_WIN else ""
 MODS = {
     "ps2-3d-world":  dict(bundled=True, license="project's own", note="3D World (PS2). Shipped in the release."),
     "ps2-3d-characters": dict(bundled=True, license="project's own", note="3D Characters (PS2). Shipped in the release."),
+    "ps2-strategy-guide": dict(bundled=True, license="MIT", note="In-game strategy guide. Shipped in the release."),
     "gen1recomp-damage-numbers": dict(bundled=True, license="MIT", repo="eduardocalafell/gen1recomp-damage-numbers",
                                       commit="68714d34b8fa9d91f0e294911d5f9af9be982549", tag="v0.4.0",
                                       note="Code only. Shipped in the release."),

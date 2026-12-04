@@ -1,0 +1,36 @@
+=Mt. Moon
+A dark cave of several floors full of wild Pokémon, trainers and Team Rocket. It is the first long dungeon, so go in prepared.
+
+# Before you enter
+- Bring Potions, Antidotes and Poké Balls.
+- An Escape Rope lies inside if you need a quick way out.
+
+@map MT_MOON_1F
+
+# Route through
+- Take the ladders down. The way to the far side runs through the lowest floor.
+- Collect the Potions, Rare Candy, TM01 Mega Punch and TM12 Water Gun as you go.
+- Near the end a Super Nerd guards two fossils. Defeat them and pick one.
+
+@obj fossil
+
+# The two fossils
+|Fossil|Revives as|Type
+|Dome Fossil|Kabuto|Rock/Water
+|Helix Fossil|Omanyte|Rock/Water
+
+You can only have one. It is revived much later in the laboratory on Cinnabar Island.
+
+@wild
+
+@if CLEFAIRY MT_MOON_1F,MT_MOON_B1F,MT_MOON_B2F
+! Clefairy is a prize that takes patience.
+
+@if ZUBAT MT_MOON_1F,MT_MOON_B1F,MT_MOON_B2F
+? Zubat's Leech Life and Supersonic wear you down. Do not spend all your move PP on wild fights.
+
+! Moon Stones turn up here. Save them for Nidorina, Nidorino, Clefairy or Jigglypuff.
+
+@gift Dome or Helix Fossil|Mt. Moon B2F|Choose one after beating the Super Nerd.
+
+@see route4,fossils_gifts

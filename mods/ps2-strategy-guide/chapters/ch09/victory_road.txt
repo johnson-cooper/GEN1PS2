@@ -1,0 +1,24 @@
+=Victory Road
+The last dungeon: three floors of boulders, switches and veteran trainers.
+
+@map VICTORY_ROAD_1F
+
+# Puzzles
+- Use Strength, then push a boulder onto a floor switch to lower a barrier.
+- Each floor has its own switch. Some boulders must be dropped through a hole to the floor below.
+- Leaving the cave resets the boulders, so you can always try again.
+
+* Moltres, the fire bird, waits on the second floor at level 50.
+@obj moltres
+
+? Save before touching Moltres. It does not come back if it faints.
+
+# Treasures
+TM43 Sky Attack, TM17 Submission, TM05 Mega Kick, TM47 Explosion, a Rare Candy and Max Revives.
+
+@wild
+
+@if MACHOKE,GRAVELER VICTORY_ROAD_1F,VICTORY_ROAD_2F,VICTORY_ROAD_3F
+! Machoke and Graveler evolve when traded.
+
+@see route23,indigo,legendaries

@@ -1,0 +1,25 @@
+=Cerulean Cave
+The sealed cave north-west of Cerulean opens to the Champion. Surf to its mouth.
+
+@map CERULEAN_CAVE_1F
+
+# Inside
+- Three floors of high level wild Pokémon.
+- The layout loops between floors. Use the Map tab to track the ladders.
+- Mewtwo waits at the far end of the basement.
+
+* The final challenge of the cartridge: Mewtwo, level 70.
+@obj mewtwo
+
+@sprite MEWTWO
+
+? SAVE right before Mewtwo. Use the Master Ball if you still have it.
+
+! Without a Master Ball, bring many Ultra Balls, lower its HP carefully and keep it asleep. It uses Recover.
+
+@wild
+
+# Treasures
+Ultra Balls, Max Revive, PP Up, Max Elixer, Nugget and a Full Restore.
+
+@see legendaries,training

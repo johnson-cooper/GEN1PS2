@@ -1,0 +1,34 @@
+=Oak's Lab
+Three Poké Balls wait on Oak's table. The Pokémon you take stays with you from the start, and your rival immediately takes the one with the type advantage over yours.
+
+@obj starter
+
+# Choosing a starter
+@sprite BULBASAUR,CHARMANDER,SQUIRTLE
+
+|Starter|Type|Early game
+|Bulbasaur|Grass/Poison|Easiest: strong against Brock and Misty
+|Charmander|Fire|Hardest: weak against the first two gyms
+|Squirtle|Water|Steady: strong against Brock
+
+All three can finish the game. If this is your first run, Bulbasaur gives the smoothest start.
+
+! Whatever you choose, plan to catch partners that cover its weak points. The Pokémon tab of each section shows what lives nearby.
+
+# First rival battle
+Your rival challenges you as you try to leave. Use your attacking move repeatedly; Growl and Tail Whip are rarely worth a turn here. Winning is not required to continue.
+
+@team OPP_RIVAL1 1 Rival
+
+# Oak's Parcel and the Pokédex
+The clerk at the Viridian City Mart gives you a parcel for the Professor. Bring it back here. Oak hands over the Pokédex, which records every species you see and catch, and the road north opens.
+
+@obj parcel
+@obj pokedex
+@gift Pokédex|Oak's Lab|Given after you deliver Oak's Parcel.
+
+* Count your catches: several of Oak's aides later reward you for the number of species you own.
+
+@wild
+
+@see viridian,route1

@@ -1,0 +1,28 @@
+=Saffron City
+The metropolis at the heart of Kanto, occupied by Team Rocket.
+
+# Getting in
++ The gate guards are thirsty. Hand one of them a Fresh Water, Soda Pop or Lemonade and every gate opens.
+
+@obj drink
+
+@map SAFFRON_CITY
+
+# Places
+- Silph Co. tower in the centre, full of Rockets.
+- Fighting Dojo and Saffron Gym side by side in the north.
+- Mr. Psychic's house gives TM29 Psychic.
+- The Copycat's house: bring a Poké Doll to trade for TM31 Mimic.
+
+@shop SAFFRON_MART
+@gift TM29 Psychic|Mr. Psychic's house|Free.
+@gift TM31 Mimic|Copycat's house 2F|Give the Copycat a Poké Doll.
+
+! TM29 Psychic is outstanding. Give it to your best special attacker.
+
+# Order
++ Clear Silph Co. first: the Rockets block Sabrina's gym until they are gone.
+
+@wild
+
+@see dojo,silph,saffron_gym

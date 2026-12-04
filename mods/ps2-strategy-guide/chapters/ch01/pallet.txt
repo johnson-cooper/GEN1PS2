@@ -1,0 +1,26 @@
+=Pallet Town
+Your journey starts in the smallest town in Kanto. There is little to buy and nothing to fight here, but two houses and a laboratory set the story in motion.
+
+# Getting started
+- Your bedroom is upstairs. Check your PC there: a free Potion is stored in it.
+- Walk north toward the tall grass. Professor Oak stops you before you can leave and takes you to his lab.
+
+@map PALLET_TOWN
+
++ Head north to meet Professor Oak, then pick your first partner in his laboratory.
+
+# Blue's house
+Your rival lives next door. Once you carry the Pokédex, talk to the rival's sister inside to receive the Town Map.
+
+@obj townmap
+@gift Town Map|Blue's house|A present from your rival's sister after you receive the Pokédex.
+@gift Potion|Red's house 2F|Withdraw it from your own PC.
+
+# Later visits
+Pallet's southern shore becomes useful once you can use Surf: Route 21 runs straight down to Cinnabar Island. With a Super Rod you can also fish here.
+
+! Save often. The START menu has SAVE, and this guide never saves for you.
+
+@wild
+
+@see oaks_lab,route1

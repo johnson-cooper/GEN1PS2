@@ -1,0 +1,20 @@
+=Route 22
+A side road west of Viridian City leading toward the Pokémon League. The league gate stays shut to you without badges.
+
+@map ROUTE_22
+
+# Optional battle
+Your rival can be found here early on. The fight is good experience, but you may leave it alone.
+
+@obj rival22
+
+@team OPP_RIVAL1 4 Rival
+
+! Heal first and, if possible, reach level 9 or higher. Bring a second Pokémon so one bad turn does not end the fight.
+
+@wild ROUTE_22
+
+@if NIDORAN_M,NIDORAN_F ROUTE_22
+! Nidoran of both kinds live here. Each grows into a strong all-rounder once it evolves and receives a Moon Stone.
+
+@see viridian,route22_final

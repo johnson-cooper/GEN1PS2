@@ -1,0 +1,31 @@
+=In-game Trades
+Nine people around Kanto will swap Pokémon with you. Traded Pokémon earn extra experience.
+
+|Give|Get|Where
+|Abra|Mr. Mime|Route 2 trade house
+|Nidoran♂|Nidoran♀|Route 5 underground entrance
+|Spearow|Farfetch'd|Vermilion City
+|Poliwhirl|Jynx|Cerulean City
+|Nidorino|Nidorina|Route 11 gate upstairs
+|Slowbro|Lickitung|Route 18 gate upstairs
+|Ponyta|Seel|Cinnabar Lab fossil room
+|Raichu|Electrode|Cinnabar Lab trade room
+|Venonat|Tangela|Cinnabar Lab trade room
+
+# Notes
+- Farfetch'd, Mr. Mime, Jynx and Lickitung cannot be found in the wild in Red.
+- Traded Pokémon keep their nickname, and obey only up to the level your badges allow.
+
+! The trades are the only way to get some species without a second cartridge.
+
+# Trading with a friend
+Kadabra, Machoke, Graveler and Haunter evolve when traded with another player. The Cable Club in each Pokémon Center handles this where your setup supports it.
+
+@mon MR_MIME|-|Trade an Abra, Route 2
+@mon FARFETCHD|-|Trade a Spearow, Vermilion
+@mon JYNX|-|Trade a Poliwhirl, Cerulean
+@mon LICKITUNG|-|Trade a Slowbro, Route 18
+
+@wild
+
+@see rare_pokedex

@@ -1,0 +1,23 @@
+=Pokémon Mansion
+A ruined research house with locked gates controlled by statue switches.
+
+@obj secretkey
+
+@map POKEMON_MANSION_1F
+
+# Switches
+- Inspect a statue to press its switch. Doors across the building open or close each time.
+- If a path is blocked, flip a switch and try again.
+- On the third floor you can drop down through a gap to reach areas otherwise cut off.
+- The Secret Key is in the basement.
+
+# Treasures
+TM14 Blizzard and TM22 SolarBeam are in the basement, along with a Rare Candy and a Full Restore.
+
+@gift Secret Key|Mansion B1F|Unlocks Cinnabar Gym.
+
+@wild
+
+! This is a fine place to train Water, Ground and Psychic Pokémon before Blaine. Bring an Escape Rope for the way out.
+
+@see cinnabar,cinnabar_gym,training

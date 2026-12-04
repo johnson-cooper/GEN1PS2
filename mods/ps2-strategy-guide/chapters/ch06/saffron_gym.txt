@@ -1,0 +1,28 @@
+=Saffron Gym
+Sabrina's gym is a grid of sealed rooms joined only by teleport pads.
+
+@obj sabrina
+
+# The maze
+- Each room has pads in its corners. Step on one, and if you land somewhere useless, take a different pad.
+- Open the Map tab to see where the pads are.
+- Channelers and psychics fight in many of the rooms, but you can reach Sabrina with few battles.
+
+@leader OPP_SABRINA#1 Sabrina
+
+# How to win
+- Psychic types are very strong in this game. Do not use Fighting or Poison Pokémon here.
+- Bug moves work in theory, but there are few good ones.
+- Hit with powerful physical attacks: Alakazam is fragile against them.
+- Snorlax or Lapras can take several hits and strike back.
+
+! Aim for level 43 or more, and keep Potions ready for Alakazam.
+
+# Reward
+The Marsh Badge makes traded Pokémon up to level 70 obey you. Sabrina gives TM46 Psywave.
+
+@gift TM46 Psywave|Saffron Gym|Reward for defeating Sabrina.
+
+@wild
+
+@see silph,sea_routes

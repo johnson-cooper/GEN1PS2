@@ -1,0 +1,20 @@
+=Routes 5 and 6
+The way from Cerulean to Vermilion runs around Saffron City. The Saffron gate guards are thirsty and will not let you through, so use the tunnel.
+
+@map ROUTE_5
+
+# Route 5
+- The Day Care raises one Pokémon while you travel. It gains experience with your steps, and you pay when you collect it.
+- Enter the Underground Path building to cross beneath Saffron.
+- Inside that building, someone trades a female Nidoran for your male one.
+
+# Route 6
+The tunnel comes out here. Several trainers stand between you and Vermilion.
+
+? A Day Care Pokémon can learn new moves and lose old ones while away. Check its moves before you leave it.
+
+@mon NIDORAN_F|-|Trade a male Nidoran at the Route 5 tunnel entrance
+
+@wild
+
+@see vermilion,saffron

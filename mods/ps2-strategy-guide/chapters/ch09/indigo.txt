@@ -1,0 +1,18 @@
+=Indigo Plateau
+The headquarters of the Pokémon League. The lobby has a Center, a shop and the door to the first challenger.
+
+@map INDIGO_PLATEAU_LOBBY
+
+# Shop
+@shop INDIGO_PLATEAU_LOBBY
+
+# Rules
+- You face four masters and the Champion without leaving.
+- Between battles you can use items and reorder your team, but there is no Pokémon Center.
+- If you lose you are sent back to heal, and the run starts again from the first master.
+
+! SAVE in the lobby. Stock up on Full Restores and Revives.
+
+@wild
+
+@see lorelei,bruno,agatha,lance,champion

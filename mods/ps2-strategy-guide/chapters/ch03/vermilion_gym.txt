@@ -1,0 +1,27 @@
+=Vermilion Gym
+Lt. Surge fights with Electric Pokémon behind a locked electric door. Cut the small tree to reach the building.
+
+@obj surge
+
+@leader OPP_LT_SURGE#1 Lt. Surge
+
+# The trash can puzzle
+- Two switches hide in the trash cans. Search until one reveals the first switch.
+- The second switch is always in a can right next to the first.
+- A wrong guess for the second resets both, and the first moves.
+
+! After finding the first switch, try one neighbour. If it resets, simply start again: there is no penalty.
+
+# How to win
+- Ground moves are ideal, and Ground Pokémon take no Electric damage.
+- Raichu hits very hard. Do not lead with a Water or Flying Pokémon.
+- Paralysis is likely, so bring Parlyz Heals.
+
+# Reward
+The Thunder Badge raises Defense and allows Fly outside battle. Lt. Surge gives TM24 Thunderbolt, one of the best moves in the game.
+
+@gift TM24 Thunderbolt|Vermilion Gym|Reward for defeating Lt. Surge.
+
+@wild
+
+@see route11_diglett,route9_10

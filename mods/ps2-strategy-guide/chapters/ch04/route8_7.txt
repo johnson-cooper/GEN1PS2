@@ -1,0 +1,18 @@
+=Routes 8 and 7
+Two routes on either side of Saffron City, joined by an underground path.
+
+@map ROUTE_8
+
+# Getting across
+- From Lavender, walk west along Route 8 and take the underground path beneath Saffron.
+- Come up on Route 7 and continue west into Celadon.
+
+@wild ROUTE_8,ROUTE_7
+
+@if GROWLITHE ROUTE_8,ROUTE_7
+! Growlithe is a fine Fire type. A Fire Stone from the Celadon Dept. Store turns it into Arcanine; wait until it knows the moves you want. In the original games Growlithe is exclusive to Red.
+
+# Trainers
+Route 8 holds a lot of them, several with Poison and Fire teams.
+
+@see celadon,saffron

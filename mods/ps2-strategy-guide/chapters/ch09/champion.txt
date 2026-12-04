@@ -1,0 +1,22 @@
+=The Champion
+One opponent remains, and you know them well.
+
+@obj champion
+
+# Champion's team
+@team OPP_RIVAL3 1 Champion
+
+# How to win
+- Open with a healthy Electric or Ice attacker against the bird.
+- Alakazam falls to strong physical hits.
+- Hold your best counter for the final form of the rival's starter.
+- Use items freely: there is nothing after this to save them for.
+
+# Hall of Fame
+Winning records your team in the Hall of Fame. The credits roll and you return home to Pallet Town.
+
+! After that, Cerulean Cave opens and the postgame begins.
+
+@wild
+
+@see cerulean_cave,legendaries,rare_pokedex

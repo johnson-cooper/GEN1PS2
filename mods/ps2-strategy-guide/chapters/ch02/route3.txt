@@ -1,0 +1,22 @@
+=Route 3
+A long path east of Pewter City lined with trainers. At its far end the road turns north toward Mt. Moon.
+
+@map ROUTE_3
+
+# Advice
+- There are eight trainers. Start with a healthy team and go back to Pewter if you are worn down.
+@if JIGGLYPUFF ROUTE_3
+- Jigglypuff appears here. Its Sing can put your Pokémon to sleep.
+- A Pokémon Center waits at the foot of Mt. Moon, on Route 4.
+
+@wild
+
+@if SPEAROW ROUTE_3
+! Spearow learns attacking moves early and Fearow is a reliable flyer.
+
+# Magikarp for sale
+Someone in the Mt. Moon Pokémon Center sells a level 5 Magikarp for 500. It only splashes at first, but at level 20 it becomes Gyarados.
+
+@mon MAGIKARP|5|Bought in the Mt. Moon Pokémon Center for 500
+
+@see pewter,mt_moon

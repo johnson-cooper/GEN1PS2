@@ -1,0 +1,32 @@
+=Snorlax and Routes 12-15
+With the Poké Flute you can clear the sleeping giants. The routes south of Lavender lead to Fuchsia City.
+
+@obj snorlax
+
+@sprite SNORLAX
+
+# Waking Snorlax
+- One sleeps on Route 12, another on Route 16 west of Celadon.
+- Play the Poké Flute beside it and it attacks at level 30.
+- Each gives you one chance. If you knock it out, it is gone.
+
+? SAVE before waking Snorlax. Weaken it carefully and throw Ultra or Great Balls. It uses Rest to heal.
+
+@map ROUTE_12
+
+# On the road
+- Route 12: the Super Rod is in the house near the south end. Upstairs in the gate house someone gives TM39 Swift.
+- Routes 13 and 14: fences, bird keepers and bikers.
+@if DITTO ROUTE_13,ROUTE_14
+- Ditto begins to appear on these routes.
+- Route 15: TM20 Rage lies on the road, and an aide in the gate house gives Exp. All once you own 50 species.
+
+@gift Super Rod|Route 12 house|Ask the angler.
+@gift TM39 Swift|Route 12 gate, upstairs|Free.
+@gift Exp. All|Route 15 gate, upstairs|Oak's aide; needs 50 species owned.
+
+@wild
+
+! Exp. All shares experience across your team. Leave it in the PC if you want one Pokémon to level quickly.
+
+@see fuchsia,cycling_road

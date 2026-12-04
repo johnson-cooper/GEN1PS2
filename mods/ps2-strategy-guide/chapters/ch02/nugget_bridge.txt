@@ -1,0 +1,24 @@
+=Nugget Bridge
+Route 24 begins with a bridge where trainers line up one after another. Beating the whole row wins a prize.
+
+@map ROUTE_24
+
+@obj nugget
+
+# The gauntlet
+- Five trainers fight in turn on the bridge, and one more person waits at the top.
+- Heal in Cerulean first. You can walk back between battles if you need to.
+- The prize is a Nugget. Sell it at any Mart for a good sum.
+- The man who hands it over wants you to join Team Rocket, and fights when you refuse.
+
+@gift Nugget|Nugget Bridge|Prize for beating the bridge trainers.
+
+# Along the water
+TM45 Thunder Wave lies on this route.
+
+@wild
+
+@if ABRA ROUTE_24
+! Abra appears in the grass and teleports away at once, so throw a ball on the first turn. Its evolutions are among the strongest Pokémon in the game.
+
+@see cerulean,route25_bill

@@ -1,0 +1,16 @@
+=Elite Four: Lance
+The last of the four is the Dragon master.
+
+@leader OPP_LANCE#1 Lance
+
+# How to win
+- Ice moves demolish the Dragonair and Dragonite.
+- Electric moves are ideal for Gyarados and Aerodactyl.
+- Rock moves also hit Gyarados's partner Aerodactyl hard.
+- Lapras with Ice Beam or Blizzard, plus a Thunderbolt user, wins this matchup.
+
+! Dragonite is level 62. Hit it with Ice before it gets going.
+
+@wild
+
+@see champion

@@ -16,6 +16,7 @@ Mods run inside the console's memory budget (about 20 MB of Lua heap with six mo
 | Mod | Licence | Notes |
 |---|---|---|
 | `ps2-3d-world`, `ps2-3d-characters` | this project (GPLv3 + upstream terms) | the 3D overworld and 3D characters |
+| `ps2-strategy-guide` | MIT (this project) | in-game walkthrough: START > GUIDE, or L2+R2. See `mods/ps2-strategy-guide/README.md` |
 | `gen1recomp-damage-numbers` | MIT | [source, v0.4.0](https://github.com/eduardocalafell/gen1recomp-damage-numbers/tree/68714d34b8fa9d91f0e294911d5f9af9be982549) |
 | `gen1recomp-shiny-pokemon` | MIT | [source, v1.0.8](https://github.com/masterwebx/gen1recomp-shiny-pokemon/tree/2141b2ed35f4261d7306d8bb4d66a8c50e87125f) |
 

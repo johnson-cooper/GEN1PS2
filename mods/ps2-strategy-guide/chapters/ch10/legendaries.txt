@@ -1,0 +1,35 @@
+=Legendary Pokémon
+Four unique Pokémon can be caught in this version. All are optional, and each appears only once.
+
+|Pokémon|Level|Where
+|Articuno|50|Seafoam Islands B4F
+|Zapdos|50|Power Plant
+|Moltres|50|Victory Road 2F
+|Mewtwo|70|Cerulean Cave B1F
+
+@obj articuno
+@obj zapdos
+@obj moltres
+@obj mewtwo
+
+# Catching tips
+- Save first, every time.
+- Sleep and freeze make catching much easier than low HP alone. Paralysis helps too.
+- Ultra Balls are your standard choice.
+- The birds can be caught before you challenge the League and help a great deal there.
+
+? A legendary you knock out is gone from your save. Reload instead of continuing.
+
+@ifnot MEW *
+! Mew cannot be obtained through normal play.
+@if MEW *
+! A mod in your game lets Mew appear in the wild.
+@if MEW *
+@find MEW
+
+@mon ARTICUNO|50|Seafoam Islands
+@mon ZAPDOS|50|Power Plant
+@mon MOLTRES|50|Victory Road
+@mon MEWTWO|70|Cerulean Cave, after the Hall of Fame
+
+@see seafoam,power_plant,victory_road,cerulean_cave

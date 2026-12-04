@@ -1,0 +1,21 @@
+=Pewter City
+A stone city with a museum and your first gym. The road east stays blocked until you hold the Boulder Badge.
+
+@map PEWTER_CITY
+
+# Around town
+- The Pokémon Center and Mart are easy to find; heal and stock up.
+- The Museum of Science charges a small entry fee. Its back entrance, reached later with Cut, leads to a scientist holding the Old Amber.
+- The gym is the large building in the western half of town.
+
+@shop PEWTER_MART
+@gift Old Amber|Museum, back entrance|Needs Cut. Revive it at Cinnabar Island for Aerodactyl.
+
+! Buy a few Potions before the gym.
+
+# Next
++ Defeat Brock, then leave east to Route 3.
+
+@wild
+
+@see pewter_gym,route3,fossils_gifts

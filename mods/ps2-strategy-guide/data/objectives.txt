@@ -1,0 +1,39 @@
+# id|article|R=required O=optional|label|check (f:EVENT  i:ITEM  o:SPECIES  hof)
+starter|oaks_lab|R|Choose your starter Pokémon|f:EVENT_GOT_STARTER
+parcel|viridian|R|Collect Oak's Parcel at the Viridian Mart|f:EVENT_GOT_OAKS_PARCEL,f:EVENT_OAK_GOT_PARCEL,f:EVENT_GOT_POKEDEX
+pokedex|oaks_lab|R|Deliver the parcel and receive the Pokédex|f:EVENT_GOT_POKEDEX
+townmap|pallet|O|Get the Town Map from your rival's sister|f:EVENT_GOT_TOWN_MAP,i:TOWN_MAP
+rival22|route22|O|Battle your rival on Route 22|f:EVENT_BEAT_ROUTE22_RIVAL_1ST_BATTLE
+brock|pewter_gym|R|Defeat Brock (Boulder Badge)|f:EVENT_BEAT_BROCK,i:BOULDERBADGE
+fossil|mt_moon|R|Take a fossil on your way out of Mt. Moon|f:EVENT_GOT_DOME_FOSSIL,f:EVENT_GOT_HELIX_FOSSIL,i:CASCADEBADGE,f:EVENT_GOT_SS_TICKET
+misty|cerulean_gym|R|Defeat Misty (Cascade Badge)|f:EVENT_BEAT_MISTY,i:CASCADEBADGE
+nugget|nugget_bridge|O|Clear Nugget Bridge|f:EVENT_GOT_NUGGET
+bill|route25_bill|R|Help Bill and receive the S.S. Ticket|f:EVENT_GOT_SS_TICKET,f:EVENT_MET_BILL
+oldrod|vermilion|O|Get the Old Rod|f:EVENT_GOT_OLD_ROD,i:OLD_ROD
+cut|ss_anne|R|Get HM01 Cut from the S.S. Anne's captain|f:EVENT_GOT_HM01,i:HM_CUT
+surge|vermilion_gym|R|Defeat Lt. Surge (Thunder Badge)|f:EVENT_BEAT_LT_SURGE,i:THUNDERBADGE
+flash|route11_diglett|O|Get HM05 Flash on Route 2 (10 species owned)|f:EVENT_GOT_HM05,i:HM_FLASH
+erika|celadon_gym|R|Defeat Erika (Rainbow Badge)|f:EVENT_BEAT_ERIKA,i:RAINBOWBADGE
+eevee|celadon|O|Pick up the Eevee in Celadon Mansion|f:EVENT_GOT_EEVEE,o:EEVEE
+coincase|celadon|O|Get the Coin Case|f:EVENT_GOT_COIN_CASE,i:COIN_CASE
+hideout|rocket_hideout|R|Beat Giovanni and take the Silph Scope|f:EVENT_BEAT_ROCKET_HIDEOUT_GIOVANNI
+flute|pokemon_tower|R|Rescue Mr. Fuji and receive the Poké Flute|f:EVENT_GOT_POKE_FLUTE,i:POKE_FLUTE
+snorlax|snorlax_routes|R|Wake a Snorlax to open the road south|f:EVENT_BEAT_ROUTE12_SNORLAX,f:EVENT_BEAT_ROUTE16_SNORLAX,i:SOULBADGE
+fly|cycling_road|O|Get HM02 Fly on Route 16|f:EVENT_GOT_HM02,i:HM_FLY
+surf|safari|R|Get HM03 Surf in the Safari Zone|f:EVENT_GOT_HM03,i:HM_SURF
+strength|fuchsia|R|Return the Gold Teeth for HM04 Strength|f:EVENT_GOT_HM04,i:HM_STRENGTH
+koga|fuchsia_gym|R|Defeat Koga (Soul Badge)|f:EVENT_BEAT_KOGA,i:SOULBADGE
+drink|saffron|R|Give a drink to a Saffron gate guard|f:EVENT_GAVE_GUARDS_DRINK,f:EVENT_BEAT_SILPH_CO_GIOVANNI
+dojo|dojo|O|Conquer the Fighting Dojo|f:EVENT_DEFEATED_FIGHTING_DOJO,f:EVENT_GOT_HITMONLEE,f:EVENT_GOT_HITMONCHAN
+silph|silph|R|Drive Team Rocket out of Silph Co.|f:EVENT_BEAT_SILPH_CO_GIOVANNI
+lapras|silph|O|Accept the Lapras on Silph Co. 7F|f:EVENT_GOT_LAPRAS,o:LAPRAS
+masterball|silph|O|Receive the Master Ball|f:EVENT_GOT_MASTER_BALL,i:MASTER_BALL
+sabrina|saffron_gym|R|Defeat Sabrina (Marsh Badge)|f:EVENT_BEAT_SABRINA,i:MARSHBADGE
+secretkey|mansion|R|Find the Secret Key in Pokémon Mansion|i:SECRET_KEY,i:VOLCANOBADGE,f:EVENT_BEAT_BLAINE
+blaine|cinnabar_gym|R|Defeat Blaine (Volcano Badge)|f:EVENT_BEAT_BLAINE,i:VOLCANOBADGE
+giovanni|viridian_gym|R|Defeat Giovanni (Earth Badge)|f:EVENT_BEAT_VIRIDIAN_GYM_GIOVANNI,i:EARTHBADGE
+champion|champion|R|Become the Pokémon League Champion|hof,f:EVENT_BEAT_CHAMPION_RIVAL
+mewtwo|cerulean_cave|O|Catch Mewtwo|o:MEWTWO
+zapdos|power_plant|O|Catch Zapdos|o:ZAPDOS
+articuno|seafoam|O|Catch Articuno|o:ARTICUNO
+moltres|victory_road|O|Catch Moltres|o:MOLTRES

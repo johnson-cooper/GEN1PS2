@@ -1,0 +1,22 @@
+=Route 25 and Bill
+The road east of Nugget Bridge ends at a seaside cottage where Bill, inventor of the storage system, lives.
+
+@map ROUTE_25
+
+# On the way
+- Hikers, youngsters and lasses make this a good place to gain levels.
+- TM19 Seismic Toss lies near the path, and there are hidden items: check the Items tab.
+
+# At the cottage
++ Bill has turned himself into a Pokémon by accident. Run the cell separator on his PC to restore him.
+
+His thank you is a ticket for the S.S. Anne, docked in Vermilion City.
+
+@obj bill
+@gift S.S. Ticket|Bill's cottage|Needed to board the S.S. Anne.
+
+! With the ticket in hand the road south from Cerulean is the way forward.
+
+@wild
+
+@see route5_6,cerulean_gym

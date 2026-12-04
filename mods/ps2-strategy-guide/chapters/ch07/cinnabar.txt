@@ -1,0 +1,34 @@
+=Cinnabar Island
+A volcanic island with a research lab, a burned mansion and a locked gym.
+
+@map CINNABAR_ISLAND
+
+# The lab
+- Fossil room: hand over your fossil or Old Amber, step outside, then return to collect the Pokémon at level 30.
+- Metronome room: a scientist gives TM35 Metronome.
+- Trade room and fossil room: people offer trades.
+
+|Bring|Receive
+|Dome Fossil|Kabuto
+|Helix Fossil|Omanyte
+|Old Amber|Aerodactyl
+|Raichu|Electrode (trade)
+|Venonat|Tangela (trade)
+|Ponyta|Seel (trade)
+
+@gift TM35 Metronome|Cinnabar Lab|Free.
+@mon AERODACTYL|30|Revived from the Old Amber
+@mon KABUTO|30|Revived from the Dome Fossil
+@mon OMANYTE|30|Revived from the Helix Fossil
+@mon ELECTRODE|-|Trade a Raichu in the lab
+@mon TANGELA|-|Trade a Venonat in the lab
+@mon SEEL|-|Trade a Ponyta in the lab
+
+@shop CINNABAR_MART
+
+# The gym
++ The door is locked. The key lies in the basement of the Pokémon Mansion.
+
+@wild
+
+@see mansion,cinnabar_gym,fossils_gifts

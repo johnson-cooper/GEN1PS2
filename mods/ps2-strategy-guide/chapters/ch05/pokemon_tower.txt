@@ -1,0 +1,32 @@
+=Pokémon Tower
+Seven floors of gravestones in Lavender Town, haunted by restless spirits and possessed mediums.
+
+@obj flute
+
+? Without the Silph Scope, ghosts cannot be fought or caught and you cannot get past them.
+
+@map POKEMON_TOWER_2F
+
+# Climbing
+- Your rival is on the second floor.
+- Channelers attack on the middle floors.
+- The fifth floor has a purified spot that heals your team when you stand in it.
+- On the sixth floor the restless spirit of a Marowak blocks the way up. Defeat it to let it rest.
+- Three Rockets hold Mr. Fuji on the top floor.
+
+# Rival battle
+@team OPP_RIVAL2 4 Rival
+
+@wild
+
+@if GASTLY POKEMON_TOWER_3F,POKEMON_TOWER_4F,POKEMON_TOWER_5F,POKEMON_TOWER_6F,POKEMON_TOWER_7F
+? Normal and Fighting moves do not touch Gastly or Haunter.
+
+! Use Water, Fire, Electric, Ice or Psychic moves against the ghosts here.
+
+# Reward
+Mr. Fuji takes you home and gives you the Poké Flute, which wakes sleeping Pokémon.
+
+@gift Poké Flute|Mr. Fuji's house|After rescuing him in the tower.
+
+@see lavender,snorlax_routes

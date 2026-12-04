@@ -22,6 +22,8 @@ mods/*
 !mods/README.md
 !mods/ps2-3d-world/
 !mods/ps2-3d-characters/
+!mods/ps2-strategy-guide/
+!mods/ps2-strategy-guide/assets/fonts/font.png
 dist_release/
 game_data_pack/
 web/node_modules/

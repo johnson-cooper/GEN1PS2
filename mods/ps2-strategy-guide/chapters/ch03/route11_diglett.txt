@@ -1,0 +1,34 @@
+=Route 11 and Diglett's Cave
+East of Vermilion lies a busy route and the entrance to a long tunnel dug by Diglett.
+
+@map ROUTE_11
+
+# Route 11
+- Gamblers, engineers and youngsters offer plenty of experience.
+@if DROWZEE ROUTE_11
+- Drowzee lives in the grass.
+- Upstairs in the east gate a trader swaps Nidorina for your Nidorino, and an aide gives the Itemfinder once you own 30 species.
+- A Snorlax blocks the road farther east. You will deal with it later.
+
+@gift Itemfinder|Route 11 gate, upstairs|Oak's aide; needs 30 species owned.
+@mon NIDORINA|-|Trade a Nidorino in the Route 11 gate
+
+@wild ROUTE_11
+
+# Diglett's Cave
+The cave runs to Route 2.
+
+@wild DIGLETTS_CAVE
+
+@if DIGLETT DIGLETTS_CAVE
+! A Diglett caught here is the easiest answer to Lt. Surge: Electric moves cannot touch Ground Pokémon.
+
+# Flash
+From the Route 2 side, cut your way to the gate house where an aide gives HM05 Flash if you own 10 species. You will want it for Rock Tunnel.
+
+@obj flash
+
+@if DIGLETT DIGLETTS_CAVE
+? Diglett are very fast and fragile. One strong hit often knocks them out.
+
+@see route2,vermilion_gym,rock_tunnel

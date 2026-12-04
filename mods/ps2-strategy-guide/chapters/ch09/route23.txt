@@ -1,0 +1,16 @@
+=Route 23
+A long climb past one guard for every badge. They check your badge case and wave you on.
+
+@map ROUTE_23
+
+# Crossing
+- All eight badges are required.
+- Surf across the water sections.
+- Hidden items lie along the way: a Full Restore, an Ultra Ball and a Max Ether.
+
+@wild
+
+@if DITTO ROUTE_23
+! Ditto copies whatever you send out. Lead with a Pokémon whose copy you can beat easily.
+
+@see victory_road

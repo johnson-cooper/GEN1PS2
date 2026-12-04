@@ -1,0 +1,33 @@
+=Fossils and Gift Pokémon
+Pokémon that are handed to you rather than caught.
+
+# Fossils
+|Item|Pokémon|Found
+|Dome Fossil|Kabuto|Mt. Moon (pick one)
+|Helix Fossil|Omanyte|Mt. Moon (pick one)
+|Old Amber|Aerodactyl|Pewter Museum
+
+All are revived at level 30 in the Cinnabar Lab.
+
+# Gifts and purchases
+|Pokémon|Level|Where
+|Magikarp|5|Mt. Moon Pokémon Center, 500
+|Eevee|25|Celadon Mansion roof
+|Hitmonlee or Hitmonchan|30|Fighting Dojo
+|Lapras|15|Silph Co. 7F
+|Game Corner prizes|8-26|Celadon City
+
+@obj eevee
+@obj lapras
+@obj dojo
+
+! Your party can hold six. Extra gifts need room in the party or the current PC box.
+
+@mon KABUTO|30|Revive the Dome Fossil
+@mon OMANYTE|30|Revive the Helix Fossil
+@mon AERODACTYL|30|Revive the Old Amber
+@mon MAGIKARP|5|Buy it at Mt. Moon
+@mon EEVEE|25|Celadon Mansion
+@mon LAPRAS|15|Silph Co.
+
+@see mt_moon,celadon,silph,cinnabar

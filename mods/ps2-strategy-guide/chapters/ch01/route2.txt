@@ -1,0 +1,22 @@
+=Route 2
+This road is split into a southern and a northern part by Viridian Forest. Much of its eastern side is closed off by small trees until you can use Cut.
+
+@map ROUTE_2
+
+# On the way north
+- Pass through the south gate, cross Viridian Forest, then leave through the north gate toward Pewter City.
+@if WEEDLE ROUTE_2
+- Weedle appears in the grass here; its sting can poison.
+
+@wild
+
+# Come back with Cut
+- A Moon Stone and an HP Up sit behind trees.
+- One of Oak's aides waits in a gate house on the east side. Own at least 10 species and you receive HM05 Flash.
+- In the trade house someone offers Mr. Mime for your Abra.
+- Diglett's Cave connects this area directly to Route 11 near Vermilion City.
+
+@gift HM05 Flash|Route 2 gate house|Oak's aide; needs 10 species owned.
+@mon MR_MIME|-|Trade an Abra in the Route 2 trade house
+
+@see viridian_forest,pewter,route11_diglett

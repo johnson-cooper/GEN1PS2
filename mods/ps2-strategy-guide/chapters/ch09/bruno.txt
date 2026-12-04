@@ -1,0 +1,15 @@
+=Elite Four: Bruno
+The second master trains his body and his Pokémon: Rock and Fighting types.
+
+@leader OPP_BRUNO#1 Bruno
+
+# How to win
+- Water and Grass moves finish both Onix quickly.
+- Psychic and Flying moves handle Hitmonchan, Hitmonlee and Machamp.
+- This is the easiest of the four. Use it to save healing items.
+
+! A single Surfing Psychic user such as Slowbro or Starmie can carry the whole fight.
+
+@wild
+
+@see agatha

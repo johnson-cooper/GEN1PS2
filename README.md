@@ -25,6 +25,8 @@ What works:
 - Optional 3D World mod: tilted perspective overworld with extruded buildings, trees, ledges, cliffs and props, and 3D characters.
   35° tilt is the default (60 fps target on dense maps); 50° is an option; a runtime governor lowers prop detail and then the tilt if a map is too heavy.
   No pre-baking step is needed for it (see [step 8](#8-optional-pre-bake-per-map-elevation)).
+- Optional Strategy Guide mod: an offline illustrated walkthrough (START > GUIDE or L2+R2) with live Pokémon, item, trainer and map tabs.
+  Tested in PCSX2, not yet on hardware ([details](mods/ps2-strategy-guide/README.md)).
 
 Known limitations: the 3D World is approximate and not pixel-matched to any reference (no depth buffer on the PS2 GS, so it draws in painter's order);
 some maps are heavy and step down to 15° or flat detail; a few shapes (cliff pillars, thin spikes, roof corners) are imperfect; indoor furniture
@@ -59,7 +61,7 @@ upstream gen1recomp @ pinned commit + patches/upstream-ps2.patch  ──►  eng
 vendor/lua (Lua 5.4, 64-bit int / 32-bit float)  ──►  EE interpreter + host tools
 native/ps2/*.c  ──ps2build──►  build/bin/pokered.elf
 runtime/*.lua   (bootstrap, love_ps2 shim, compat51, lazy modules, savefs, audio)
-mods/ps2-3d-world, mods/ps2-3d-characters   (this project's own mods)
+mods/ps2-3d-world, mods/ps2-3d-characters, mods/ps2-strategy-guide   (this project's own mods)
 ```
 
 - `native/ps2/main.c`: gsKit/libpng graphics, the 3D "voxel" box renderer (`draw_box`, tile classes, tilt governor support), pad, Lua bindings.

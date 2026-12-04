@@ -1,0 +1,24 @@
+=Seafoam Islands
+An icy cave with strong currents, home of the legendary bird Articuno.
+
+@map SEAFOAM_ISLANDS_1F
+
+# Crossing
+- You can pass through to continue west without solving anything below.
+- Bring Strength and Surf if you plan to go deeper.
+
+# Reaching Articuno
+- Push the boulders on the upper floors down the holes with Strength.
+- Boulders that land in the water weaken the current below.
+- Once the current on the lowest levels stops, surf across B4F to the bird.
+
+* Optional but worthwhile: Articuno is level 50.
+@obj articuno
+
+? Save before you speak to Articuno. If it faints, it never returns.
+
+@wild
+
+! Ultra Balls, sleep or paralysis, and a patient hand are the way to catch it.
+
+@see sea_routes,legendaries

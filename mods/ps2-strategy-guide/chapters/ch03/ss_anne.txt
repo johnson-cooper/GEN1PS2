@@ -1,0 +1,33 @@
+=The S.S. Anne
+A cruise ship full of trainers. Once you receive Cut and step off, the ship sails away for good.
+
+? The ship does not come back. Collect the items and fight the trainers before you visit the captain.
+
+# Layout
+- Cabins on the first and second floors and in the basement hold most of the trainers and items.
+- Two sailors stand on the bow.
+- The captain's cabin is reached from the second floor.
+
+@map SS_ANNE_2F
+
+# Rival battle
+Your rival meets you near the captain's door.
+
+@team OPP_RIVAL2 1 Rival
+
+! Raise your team to about level 20. An Electric or Grass attacker handles a Water rival; Water handles a Fire rival.
+
+# The captain
++ The captain is seasick. Help them feel better and you receive HM01 Cut.
+
+@obj cut
+@gift HM01 Cut|S.S. Anne captain's cabin|Needs the Cascade Badge to use outside battle.
+
+# Items on board
+TM08 Body Slam, TM44 Rest, a Rare Candy, ethers and a Max Potion are among the things lying around. The Items tab lists each floor.
+
+* Teach Cut to a Pokémon you do not mind keeping it. HM moves are hard to forget.
+
+@wild
+
+@see vermilion,vermilion_gym

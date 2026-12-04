@@ -1,0 +1,26 @@
+=Fighting Dojo
+A school of black belts that once was the city's official gym.
+
+* Optional: beat the students and the Karate Master to receive a fighting Pokémon.
+
+@obj dojo
+
+@leader OPP_BLACKBELT#1 Karate Master
+
+# The prize
+You may take one of two Pokémon, at level 30.
+
+|Choice|Strength
+|Hitmonlee|Powerful kicking moves
+|Hitmonchan|Elemental punches
+
+? The choice is permanent and the other one cannot be had without trading.
+
+! Flying and Psychic moves make these battles easy.
+
+@mon HITMONLEE|30|Fighting Dojo prize (choose one)
+@mon HITMONCHAN|30|Fighting Dojo prize (choose one)
+
+@wild
+
+@see saffron

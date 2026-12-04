@@ -1,0 +1,16 @@
+=Route 22 Rematch
+On the road to the League your rival makes one more stand before the gate.
+
+@map ROUTE_22
+
+# Rival battle
+@team OPP_RIVAL2 10 Rival
+
+! Heal at Viridian City before walking west. This team is close to League strength.
+
+- Hit the bird with Electric, Rock or Ice moves.
+- Keep a counter ready for the rival's fully grown starter.
+
+@wild
+
+@see route23,viridian

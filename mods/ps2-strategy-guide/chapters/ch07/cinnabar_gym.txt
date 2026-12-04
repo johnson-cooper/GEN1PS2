@@ -1,0 +1,26 @@
+=Cinnabar Gym
+Blaine tests you with quiz machines before testing you with fire.
+
+@obj blaine
+
+# The quiz
+- Each machine asks a yes or no question.
+- Answer correctly and the gate opens without a battle. Answer wrong and the trainer behind it fights you.
+
+! Wrong answers are a cheap way to earn extra experience before the leader.
+
+@leader OPP_BLAINE#1 Blaine
+
+# How to win
+- Water, Ground and Rock moves are ideal. Surf is enough on its own with a strong user.
+- Arcanine and Rapidash are fast and hit very hard. Go in above level 45.
+- Carry Burn Heals.
+
+# Reward
+The Volcano Badge raises Special. Blaine gives TM38 Fire Blast.
+
+@gift TM38 Fire Blast|Cinnabar Gym|Reward for defeating Blaine.
+
+@wild
+
+@see viridian_gym

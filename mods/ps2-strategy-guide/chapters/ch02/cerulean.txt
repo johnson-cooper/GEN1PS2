@@ -1,0 +1,35 @@
+=Cerulean City
+A bright city with the second gym, a bike shop and roads in four directions.
+
+@map CERULEAN_CITY
+
+# Order of business
++ Beat your rival on the way north, cross Nugget Bridge and visit Bill.
++ Challenge Misty when your team is ready. This can be before or after seeing Bill.
+
+# Rival battle
+Your rival stops you as you head toward the northern bridge.
+
+@team OPP_RIVAL1 7 Rival
+
+! Heal first. Pidgeotto is the hardest hitter early, and Abra only knows Teleport.
+
+# Buildings
+- Bike Shop: a Bicycle costs more than you can carry. Come back with a Bike Voucher from Vermilion.
+- A Rocket thief lurks behind the burgled house. Beat them to receive TM28 Dig.
+- Trade house: someone wants a Poliwhirl and offers Jynx.
+- Badge house: explains what each badge does.
+
+@shop CERULEAN_MART
+@gift TM28 Dig|Cerulean City|Defeat the Rocket behind the burgled house.
+@gift Bicycle|Bike Shop|Hand over the Bike Voucher.
+@mon JYNX|-|Trade a Poliwhirl in the Cerulean trade house
+
+# Closed for now
+The cave to the north-west, across the water, stays sealed until you are Champion.
+
+* Dig works like an Escape Rope outside battle and never runs out.
+
+@wild
+
+@see cerulean_gym,nugget_bridge,cerulean_cave

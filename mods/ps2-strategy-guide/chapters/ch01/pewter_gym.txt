@@ -1,0 +1,25 @@
+=Pewter Gym
+Brock uses Rock Pokémon. One junior trainer stands in the way, and you can fight them for practice first.
+
+@obj brock
+
+@leader OPP_BROCK#1 Brock
+
+# How to win
+- Water and Grass moves do heavy damage to Geodude and Onix. Squirtle's Bubble or Bulbasaur's Vine Whip wins quickly.
+- Charmander's Ember is resisted. Train a few extra levels and keep Potions ready.
+@if CATERPIE VIRIDIAN_FOREST
+- A Butterfree raised from Viridian Forest helps a lot: use Confusion.
+- Normal and Flying moves do very little here.
+- When Onix uses Bide it stores damage and returns it double. Hold back if your HP is low.
+
+! Aim for level 12 or more on your lead Pokémon.
+
+# Reward
+The Boulder Badge raises Attack and lets you use Flash outside battle. Brock also gives TM34 Bide.
+
+@gift TM34 Bide|Pewter Gym|Reward for defeating Brock.
+
+@wild
+
+@see pewter,route3

@@ -1,0 +1,34 @@
+=Celadon City
+The largest city so far, with a department store, a game corner and the fourth gym.
+
+@map CELADON_CITY
+
+# Sights
+- Dept. Store: items, evolution stones, TMs and vitamins.
+- Game Corner: slot machines, prizes, and a Rocket secret.
+- Celadon Mansion: go in by the back and climb to the roof house for a free Eevee.
+- Diner: someone down on their luck hands you the Coin Case.
+- Gym: in the south-west, behind a small tree.
+
+# Gifts
+@obj eevee
+@obj coincase
+@mon EEVEE|25|Roof house of Celadon Mansion
+@gift Coin Case|Celadon Diner|Needed to hold Game Corner coins.
+@gift TM41 Softboiled|Celadon City|From someone across the water; needs Surf.
+
+@sprite SNORLAX,LAPRAS
+
+* Two famous Pokémon are still ahead: a Snorlax will block the road, and someone in Saffron will give you a Lapras. Leave room on your team.
+
+# Eevee evolutions
+|Stone|Becomes
+|Water Stone|Vaporeon
+|Thunder Stone|Jolteon
+|Fire Stone|Flareon
+
+? Evolving Eevee is permanent, and you only get one.
+
+@wild
+
+@see celadon_mart,game_corner,celadon_gym

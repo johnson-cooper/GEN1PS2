@@ -1,0 +1,24 @@
+=Cycling Road
+Routes 16 to 18 are the other way to Fuchsia, a long downhill ride from Celadon. You need the Bicycle.
+
+@map ROUTE_16
+
+# Fly
++ On Route 16, cut through to the house north of the road. The person living there gives you HM02 Fly.
+
+@obj fly
+@gift HM02 Fly|Route 16 hidden house|Needs the Thunder Badge to use outside battle.
+
+* Fly takes you to any town you have visited. Teach it to a bird Pokémon as early as you can.
+
+# The road
+- On the long slope your bike rolls downhill unless you steer against it.
+- Bikers and Cue Balls block the way.
+- Valuable items are hidden along Route 17: use the Items tab or an Itemfinder.
+- In the Route 18 gate a trader swaps Lickitung for your Slowbro.
+
+@wild
+
+@mon LICKITUNG|-|Trade a Slowbro in the Route 18 gate
+
+@see celadon,fuchsia

@@ -1,0 +1,40 @@
+=Silph Co.
+Eleven floors of offices linked by stairs, an elevator and teleport pads. Team Rocket has taken the company over.
+
+@obj silph
+
+# Shortest route
+- Go to 5F and find the Card Key. It opens the locked doors throughout the building.
+- Return to 3F, open the way to the teleport pad in the lower middle, and step on it to reach 7F.
+- Your rival waits there. After the battle, take the nearby pad to 11F.
+- Beat Giovanni and speak to the president.
+
+@map SILPH_CO_5F
+
+# Rival battle
+@team OPP_RIVAL2 7 Rival
+
+# Boss
+@leader OPP_GIOVANNI#2 Giovanni
+
+! Water, Ice and Grass attackers cover most of Giovanni's team. Heal before 11F: someone on 9F lets you rest.
+
+# Gifts
++ On 7F, an employee gives you a level 15 Lapras. Make room in your party.
++ The president rewards you with the Master Ball, which never fails.
+
+@obj lapras
+@obj masterball
+@sprite LAPRAS
+@mon LAPRAS|15|Gift on Silph Co. 7F
+@gift Card Key|Silph Co. 5F|Opens the security doors.
+@gift Master Ball|Silph Co. 11F|From the president after Giovanni falls.
+@gift TM36 Selfdestruct|Silph Co. 2F|From an employee.
+
+? You only get one Master Ball. Mewtwo is the usual target.
+
+* The other floors hold TM26 Earthquake, TM03 Swords Dance, TM09 Take Down and vitamins.
+
+@wild
+
+@see saffron,saffron_gym,cerulean_cave

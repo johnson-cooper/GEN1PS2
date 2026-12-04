@@ -1,0 +1,22 @@
+=Fuchsia Gym
+Koga's gym is crossed by invisible walls. Feel your way around them to reach the ninja in the middle.
+
+@obj koga
+
+@leader OPP_KOGA#1 Koga
+
+# How to win
+- Ground and Psychic moves are the best answers to this Poison team.
+- Koffing and Weezing may use Selfdestruct, which can take your Pokémon down with them.
+- Toxic damage grows each turn. Switching out limits it.
+
+! Bring Antidotes or Full Heals, and Pokémon around level 40.
+
+# Reward
+The Soul Badge allows Surf outside battle and raises Speed. Koga gives TM06 Toxic.
+
+@gift TM06 Toxic|Fuchsia Gym|Reward for defeating Koga.
+
+@wild
+
+@see fuchsia,saffron

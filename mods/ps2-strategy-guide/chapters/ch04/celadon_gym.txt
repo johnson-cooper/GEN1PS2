@@ -1,0 +1,26 @@
+=Celadon Gym
+Erika's gym is a garden full of Grass Pokémon and many trainers.
+
+@obj erika
+
+@leader OPP_ERIKA#1 Erika
+
+# How to win
+- Fire, Flying, Ice and Psychic moves work well.
+- Water, Ground, Rock and Electric moves are poor choices.
+- Victreebel and Vileplume can poison, paralyze or put you to sleep. Carry Awakenings and status cures.
+- Wrap stops you acting for several turns, so go in with high HP.
+
+@if GROWLITHE *
+! A Growlithe or a Charmeleon makes short work of this gym.
+@ifnot GROWLITHE *
+! A Charmeleon makes short work of this gym.
+
+# Reward
+The Rainbow Badge allows Strength outside battle and makes traded Pokémon up to level 50 obey you. Erika gives TM21 Mega Drain.
+
+@gift TM21 Mega Drain|Celadon Gym|Reward for defeating Erika.
+
+@wild
+
+@see celadon,game_corner

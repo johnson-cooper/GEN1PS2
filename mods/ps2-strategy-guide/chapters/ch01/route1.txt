@@ -1,0 +1,20 @@
+=Route 1
+A short road with tall grass between Pallet Town and Viridian City. This is your first chance to meet wild Pokémon.
+
+@map ROUTE_1
+
+# What to do
+- Walk north through the grass. Ledges can only be jumped downward, which gives a quick way home on the return trip.
+- A Mart employee on this route hands out a free sample. Talk to them for a Potion.
+- You need Poké Balls to catch anything; the Viridian Mart sells them after the parcel errand.
+
+@gift Potion|Route 1|Free sample from the Mart employee.
+
+@wild
+
+@if PIDGEY ROUTE_1
+! Pidgey is a handy early partner and can carry Fly much later.
+
+? There is no healing out here. Return to Pallet or push on to Viridian's Pokémon Center if your starter's HP runs low.
+
+@see viridian

@@ -1,0 +1,20 @@
+=Lavender Town
+A quiet town in the shadow of Pokémon Tower, the resting place of departed Pokémon.
+
+@map LAVENDER_TOWN
+
+# What to know
+- You can climb the tower, but unidentified ghosts stop you on the upper floors until you carry the Silph Scope.
+- Mr. Fuji has gone missing from his house.
+- The Name Rater changes the nickname of Pokémon you caught yourself.
+
+@shop LAVENDER_MART
+
+# Where next
++ Head west along Route 8 to Celadon City.
+
+The Silph Scope is in the hands of Team Rocket, who operate under Celadon's Game Corner.
+
+@wild
+
+@see route8_7,pokemon_tower

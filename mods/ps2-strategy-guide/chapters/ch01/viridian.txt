@@ -1,0 +1,30 @@
+=Viridian City
+The first town with a Pokémon Center and a Mart. The gym is locked and stays that way until much later.
+
+@map VIRIDIAN_CITY
+
+# Errand for the Mart
++ Enter the Mart. The clerk asks you to carry Oak's Parcel back to Pallet Town.
+
+@obj parcel
+@gift Oak's Parcel|Viridian Mart|Story item for Professor Oak.
+
+A man lying across the road north will not let you past until the errand is done. Once he is up, he shows how to catch Pokémon.
+
+# Shopping
+After the delivery the Mart opens for business. Buy a handful of Poké Balls and one or two Antidotes before you enter Viridian Forest.
+
+@shop VIRIDIAN_MART
+
+# Around town
+- The Pokémon Center heals your team for free and has a PC for storage.
+- The school house explains status conditions.
+- Someone in town gives away TM42 Dream Eater. If you cannot reach them yet, come back with Cut or Surf.
+
+@gift TM42 Dream Eater|Viridian City|A drowsy resident; come back later if out of reach.
+
+? The gym leader is away. You will return here with seven badges.
+
+@wild
+
+@see oaks_lab,route22,route2,viridian_gym

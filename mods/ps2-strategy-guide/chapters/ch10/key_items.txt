@@ -1,0 +1,36 @@
+=Items Worth Finding
+The equipment and moves that make Kanto easier.
+
+# Field tools
+|Item|How to get it
+|Town Map|Blue's house, Pallet Town
+|Bicycle|Bike Voucher from the Fan Club
+|Old Rod|Vermilion City
+|Good Rod|Fuchsia City
+|Super Rod|Route 12
+|Itemfinder|Route 11 aide, 30 species
+|Exp. All|Route 15 aide, 50 species
+|Coin Case|Celadon diner
+
+# Hidden moves
+|HM|Where|Badge needed
+|01 Cut|S.S. Anne|Cascade
+|02 Fly|Route 16|Thunder
+|03 Surf|Safari Zone|Soul
+|04 Strength|Fuchsia warden|Rainbow
+|05 Flash|Route 2 aide|Boulder
+
+# Strong TMs
+- TM24 Thunderbolt: Lt. Surge.
+- TM13 Ice Beam: Celadon roof.
+- TM29 Psychic: Mr. Psychic, Saffron.
+- TM26 Earthquake: Silph Co.
+- TM27 Fissure: Giovanni.
+
+@gift Town Map|Pallet Town|Blue's house.
+@gift Itemfinder|Route 11|30 species owned.
+@gift Exp. All|Route 15|50 species owned.
+
+! Every TM is used up once taught. Think before giving one away.
+
+@see rare_pokedex

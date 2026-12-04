@@ -1,0 +1,24 @@
+=Rare Pokémon and the Pokédex
+Filling the Pokédex takes patience, trades and a second version.
+
+# Version exclusives
+@missing EKANS,ARBOK,ODDISH,GLOOM,VILEPLUME,MANKEY,PRIMEAPE,GROWLITHE,ARCANINE,SCYTHER,ELECTABUZZ,SANDSHREW,SANDSLASH,VULPIX,NINETALES,MEOWTH,PERSIAN,BELLSPROUT,WEEPINBELL,VICTREEBEL,MAGMAR,PINSIR
+
+# Hard to find
+@find PIKACHU
+@find CLEFAIRY|Game Corner
+@find CHANSEY
+@find TAUROS
+@find KANGASKHAN
+@find DRATINI|Game Corner
+@find PORYGON|Game Corner
+@find SNORLAX|asleep on Route 12 and Route 16
+
+# Rewards for collecting
+- 10 owned: HM05 Flash, Route 2.
+- 30 owned: Itemfinder, Route 11.
+- 50 owned: Exp. All, Route 15.
+
+! Super Rod everywhere there is water: many species are only found by fishing. Evolve what you can with stones and levels rather than hunting each form.
+
+@see trades,legendaries,safari

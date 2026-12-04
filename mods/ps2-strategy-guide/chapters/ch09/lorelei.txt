@@ -1,0 +1,15 @@
+=Elite Four: Lorelei
+The first master commands Water and Ice Pokémon.
+
+@leader OPP_LORELEI#1 Lorelei
+
+# How to win
+- Electric moves are your best tool against Dewgong, Cloyster, Slowbro and Lapras.
+- Fighting and Rock moves hurt Cloyster and Jynx.
+- Do not use Dragon, Flying or Ground Pokémon: Ice moves will crush them.
+
+! Slowbro likes to raise its defence. Hit it hard and early with Electric attacks.
+
+@wild
+
+@see bruno,indigo

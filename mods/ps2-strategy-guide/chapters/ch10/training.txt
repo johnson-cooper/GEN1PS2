@@ -1,0 +1,21 @@
+=Training Spots
+Places that give good experience at each stage.
+
+|Stage|Spot|Wild levels
+|Before Brock|Viridian Forest|3-6
+|Before Misty|Mt. Moon, Route 24|6-14
+|Before Lt. Surge|Route 11|9-17
+|Before Erika|Rock Tunnel|13-18
+|Before Koga|Pokémon Tower|18-30
+|Before Blaine|Pokémon Mansion|28-42
+|Before the League|Victory Road|22-45
+|After the League|Cerulean Cave|46-67
+
+# Methods
+- Elite Four rematches give the most experience and money.
+- Switch a weak Pokémon in first, then swap to a strong one: they share the experience.
+- Vitamins raise stats a little; use them on the team you plan to keep.
+
+! Trainers give more experience than wild Pokémon. Check the Trainers tab for any you walked past.
+
+@see prep_league,cerulean_cave

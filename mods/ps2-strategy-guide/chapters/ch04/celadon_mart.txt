@@ -1,0 +1,33 @@
+=Celadon Dept. Store
+Five floors and a rooftop, connected by stairs and an elevator.
+
+# Second floor: supplies
+@shop CELADON_MART_2F
+# Fourth floor: stones and dolls
+@shop CELADON_MART_4F
+# Fifth floor: vitamins and battle items
+@shop CELADON_MART_5F
+
+# Third floor
+Someone here gives away TM18 Counter.
+
+# Rooftop
+Vending machines sell Fresh Water, Soda Pop and Lemonade. A thirsty girl gives a TM for each kind.
+
+|Drink|Reward
+|Fresh Water|TM13 Ice Beam
+|Soda Pop|TM48 Rock Slide
+|Lemonade|TM49 Tri Attack
+
+! Buy one extra drink. It gets you past the thirsty gate guards of Saffron City.
+
+? A Poké Doll bought here is also what the Copycat in Saffron wants.
+
+@gift TM18 Counter|Dept. Store 3F|Free from a shopper.
+@gift TM13 Ice Beam|Dept. Store roof|Give the girl a Fresh Water.
+@gift TM48 Rock Slide|Dept. Store roof|Give the girl a Soda Pop.
+@gift TM49 Tri Attack|Dept. Store roof|Give the girl a Lemonade.
+
+@wild
+
+@see celadon,saffron

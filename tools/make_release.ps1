@@ -12,7 +12,7 @@
 # Usage: tools/make_release.ps1 [-Dist dist\POKERED] [-Out dist_release\GEN1PS2] [-Extras <folder>] [-Mods safe|all|none] [-NoCover] [-Zip]
 #   -Extras  folder with APPS/GME_gen1ps2/{APPINFO.PBT,title.cfg}, ART/*.png, credits.txt (default: release_extras in the repo, plus the cover from the
 #            user's Downloads\pokeredps2 if present)
-#   -Mods safe  (default) ps2-3d-world, ps2-3d-characters and mods that contain only original code (no game artwork)
+#   -Mods safe  (default) ps2-3d-world, ps2-3d-characters, ps2-strategy-guide and mods that contain only original code (no game artwork)
 #   -Mods all   every mod found in the source folder (YOU are then responsible for the artwork and licences inside them)
 param(
   [string]$Dist = "dist\POKERED",
@@ -59,11 +59,15 @@ New-Item -ItemType Directory (Join-Path $G "saves") -Force | Out-Null
 
 # --- mods ---
 if ($Mods -ne "none" -and (Test-Path "$Dist\mods")) {
-  $own = @("ps2-3d-world", "ps2-3d-characters")
+  $own = @("ps2-3d-world", "ps2-3d-characters", "ps2-strategy-guide")
   # code-only mods (no game artwork inside); everything with Pokemon sprites/icons/backdrops or separate art licences is left out of "safe"
   $codeOnly = @("gen1recomp-damage-numbers", "gen1recomp-shiny-pokemon")
   $keep = if ($Mods -eq "all") { Get-ChildItem "$Dist\mods" -Directory | ForEach-Object Name } else { $own + $codeOnly }
-  foreach ($m in $keep) { Copy-Tree "mods\$m" @(".git", ".github") @(".gitignore", ".gitmodules") }
+  foreach ($m in $keep) {
+    # the guide's desktop tests and developer scripts are not needed on the console
+    $skip = if ($m -eq "ps2-strategy-guide") { @("tests", "tools") } else { @() }
+    Copy-Tree "mods\$m" (@(".git", ".github") + $skip) @(".gitignore", ".gitmodules")
+  }
   if (Test-Path "$Dist\mods\README.md") { Copy-Item "$Dist\mods\README.md" "$G\mods\" -ErrorAction SilentlyContinue }
 }
 

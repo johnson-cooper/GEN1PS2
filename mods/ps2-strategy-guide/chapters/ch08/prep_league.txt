@@ -1,0 +1,27 @@
+=Preparing for the League
+Eight badges earned. Once you walk into the Elite Four's first room there is no way back until you win or lose.
+
+# Checklist
+- A team of five or six, ideally level 55 or higher.
+- Surf and Strength on your party for Victory Road.
+- Plenty of Full Restores, Revives and Full Heals.
+- Money to spare: losing costs half of it.
+
+# Type coverage to bring
+|Needed move|Used against
+|Electric|Lorelei, Lance, Champion
+|Psychic|Bruno, Agatha
+|Ice|Lance
+|Ground|Agatha
+|Water|Bruno, Champion
+
+! Ice Beam and Thunderbolt from earlier in the game cover most of the League.
+
+# Before you leave
++ Collect leftover TMs and vitamins, and use Rare Candies on Pokémon that need a few more levels.
+
+* Fly back to any town to revisit places you skipped.
+
+@wild
+
+@see training,key_items,indigo

@@ -1,0 +1,23 @@
+=Power Plant
+An abandoned generator on the water near Rock Tunnel. Surf down from Route 10.
+
+@map POWER_PLANT
+
+# Careful where you step
+- Several items that look like loot are Voltorb or Electrode waiting to battle.
+- They can explode, so keep your key Pokémon behind.
+- The real items include TM25 Thunder, TM33 Reflect, a Rare Candy, an HP Up and Carbos.
+
+* Zapdos waits at the far end, level 50.
+@obj zapdos
+
+? SAVE before approaching Zapdos. It only appears once.
+
+@wild
+
+@if ELECTABUZZ POWER_PLANT
+- In the original games Electabuzz is exclusive to Red.
+
+! A Ground Pokémon blocks Zapdos's electric attacks while you throw balls.
+
+@see legendaries,route9_10

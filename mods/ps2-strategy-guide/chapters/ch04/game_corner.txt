@@ -1,0 +1,35 @@
+=Game Corner
+Slot machines in front, and something shady at the back.
+
+# Coins
+With the Coin Case you can buy 50 coins for 1000 at the counter. Spare coins also lie hidden on the floor around the machines.
+
+# Prize exchange
+The building next door swaps coins for Pokémon and TMs.
+
+|Prize|Level|Coins
+|Abra|9|180
+|Clefairy|8|500
+|Nidorina|17|1200
+|Dratini|18|2800
+|Scyther|25|5500
+|Porygon|26|9999
+|TM23 Dragon Rage|-|3300
+|TM15 Hyper Beam|-|5500
+|TM50 Substitute|-|7700
+
+@mon ABRA|9|Game Corner prize, 180 coins
+@mon CLEFAIRY|8|Game Corner prize, 500 coins
+@mon NIDORINA|17|Game Corner prize, 1200 coins
+@mon DRATINI|18|Game Corner prize, 2800 coins
+@mon SCYTHER|25|Game Corner prize, 5500 coins
+@mon PORYGON|26|Game Corner prize, 9999 coins
+
+# The secret entrance
++ A Rocket guards a poster on the back wall. Beat them, then press the switch behind the poster to open the stairs to the hideout.
+
+? Porygon cannot be found anywhere else.
+
+@wild
+
+@see rocket_hideout,celadon

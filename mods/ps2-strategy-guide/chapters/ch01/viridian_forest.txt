@@ -1,0 +1,27 @@
+=Viridian Forest
+A maze of tall grass and trees, home to bug Pokémon and the first trainers who will not let you walk past.
+
+@map VIRIDIAN_FOREST
+
+# Getting through
+- Enter from the south gate and work up to the north exit. The path winds east first, then back west.
+- Pick up the Antidote, Potion and Poké Ball along the way.
+- Bug Catchers fight when you cross their line of sight. Beating them is good training.
+
+@wild
+
+# Catches worth making
+@if CATERPIE VIRIDIAN_FOREST
+- Caterpie becomes Butterfree at level 10, and Butterfree's Confusion (level 12) is excellent against Brock.
+@if PIKACHU VIRIDIAN_FOREST
+- Pikachu is a rare find here. It will help against Misty.
+@if WEEDLE VIRIDIAN_FOREST
+- Weedle and Kakuna are common; Beedrill hits hard early on.
+
+@if WEEDLE VIRIDIAN_FOREST
+? Weedle's Poison Sting can poison. Poisoned Pokémon lose HP as you walk, so carry Antidotes.
+
+@if CATERPIE VIRIDIAN_FOREST
+! Charmander players: raise a Caterpie or Metapod to Butterfree before challenging Pewter Gym.
+
+@see route2,pewter,pewter_gym

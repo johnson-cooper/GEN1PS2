@@ -1,0 +1,28 @@
+=Viridian Gym
+The locked gym from the start of your journey is finally open. Its leader is a familiar face.
+
+@obj giovanni
+
+# The floor
+- Arrow tiles push you around. Try each tile and watch where it sends you.
+- Trainers use strong Ground, Fighting and Normal Pokémon.
+
+@map VIRIDIAN_GYM
+
+@leader OPP_GIOVANNI#3 Giovanni
+
+# How to win
+- Water, Grass and Ice moves knock this team down. Surf and Ice Beam are all you really need.
+- Electric moves do nothing to Ground types.
+- Rhydon is the toughest; save a healthy attacker for it.
+
+! Reach level 50 or so before entering.
+
+# Reward
+The Earth Badge is the last one: every Pokémon obeys you. You also receive TM27 Fissure.
+
+@gift TM27 Fissure|Viridian Gym|Reward for defeating Giovanni.
+
+@wild
+
+@see prep_league,route22_final

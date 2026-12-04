@@ -1,0 +1,17 @@
+{
+  "id": "ps2_strategy_guide",
+  "name": "GEN1 Strategy Guide",
+  "author": "ps2gen1recomp",
+  "version": "1.0.0",
+  "api": 2,
+  "entry": "main.lua",
+  "profile": "content",
+  "category": "UI",
+  "game_version": "0.0.0-dev || >=0.1.37 <2.0.0",
+  "priority": 90,
+  "dependencies": [],
+  "optional_dependencies": [],
+  "conflicts": [],
+  "permissions": ["engine_internals"],
+  "description": "Offline illustrated strategy guide for Pokemon Red. Open it from the START menu (GUIDE) or with L2+R2 on the overworld. Read only: never changes your progress."
+}

@@ -1,0 +1,25 @@
+=Cerulean Gym
+Misty trains Water Pokémon around a swimming pool. Two trainers stand on the way to her.
+
+@obj misty
+
+@leader OPP_MISTY#1 Misty
+
+# How to win
+- Grass and Electric moves are what you want. Ivysaur makes this far easier.
+@if PIKACHU VIRIDIAN_FOREST
+- A Pikachu from Viridian Forest is a strong answer.
+- Starmie is fast and hits hard with BubbleBeam. Go in at level 21 or higher.
+- Fire Pokémon should sit this one out.
+
+@if ODDISH ROUTE_24,ROUTE_25
+! Oddish grows on Routes 24 and 25 just north of the city. Train one first if your team struggles.
+
+# Reward
+The Cascade Badge lets you use Cut outside battle and makes traded Pokémon up to level 30 obey you. Misty gives TM11 BubbleBeam.
+
+@gift TM11 BubbleBeam|Cerulean Gym|Reward for defeating Misty.
+
+@wild
+
+@see cerulean,nugget_bridge
