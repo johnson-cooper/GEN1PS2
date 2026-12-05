@@ -1,6 +1,18 @@
 -- PS2 bootstrap (dev): boots the Gen1 Red engine from the host filesystem under PCSX2.
 -- Stage 1 uses upstream's headless love stub (no rendering yet); progress is drawn as colored bars
 -- and logged. Based on the Pokemon Gen 1 Recompilation Project by BOIS CLUB GAMES, LLC.
+-- The PS2 clock() is a 32-bit microsecond count, so os.clock drops back to zero every 4294.97 s (about 71.6 minutes). The frame
+-- pacing below then saw time run backwards and stopped updating the game. Keep counting upward. This must stay above everything
+-- that reads or keeps os.clock (love_ps2.lua captures it for love.timer).
+do
+  local raw, last, base = os.clock, os.clock(), 0
+  os.clock = function()
+    local now = raw()
+    if now < last then base = base + 4294.967296 end
+    last = now
+    return base + now
+  end
+end
 local root = ps2.root
 if (ps2.fs.read(root .. "/runtime/stats.flag") or ""):find("spikes", 1, true) then PS2_SPIKES = true end
 if ps2.fs.read(root .. "/runtime/noring.flag") then PS2_NORING = true end -- dev: no 3D border trees
